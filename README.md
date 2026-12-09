@@ -32,8 +32,8 @@
   <a href="#why-sudutwork">Why SudutWork</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#security--privacy">Security</a> ·
-  <a href="#contributors">Contributors</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="#build-from-source">Build from Source</a>
 </p>
 
 <table align="center">
@@ -107,29 +107,6 @@ SudutWork is engineered to do one job without exposing your machine:
 - Uses reparse-point-aware file I/O (`FILE_FLAG_OPEN_REPARSE_POINT`) to resist NTFS symlink/junction attacks, and resolves `%SystemRoot%\System32` binaries explicitly.
 
 Read the full security breakdown and hash verification steps in [SECURITY.md](SECURITY.md).
-
----
-
-## Contributors
-
-<table>
-  <tr>
-    <td align="center" width="280">
-      <a href="https://github.com/Aldhy-dwy23">
-        <img src="https://avatars.githubusercontent.com/u/112638460?v=4&s=128" width="76" height="76" alt="Aldhy-dwy23"><br>
-        <b>@Aldhy-dwy23</b>
-      </a><br>
-      <sub><b>RareCeh.Dev</b> · <b>60%</b></sub><br>
-      <sub>Project Creator, Product Direction, UI/UX Specs, Benchmarking &amp; Verification</sub>
-    </td>
-    <td align="center" width="280">
-      <img src="docs/images/gemini.svg" width="76" height="76" alt="Google Gemini"><br>
-      <b>Google Gemini</b><br>
-      <sub><b>Antigravity AI</b> · <b>40%</b></sub><br>
-      <sub>Rust/Win32 Architecture, Implementation, Packaging &amp; Security Hardening</sub>
-    </td>
-  </tr>
-</table>
 
 ---
 
