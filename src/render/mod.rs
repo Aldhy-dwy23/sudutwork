@@ -8,6 +8,8 @@ mod flyout_history;
 mod flyout_monitor;
 mod flyout_settings;
 mod primitives;
+#[cfg(test)]
+mod showcase_tests;
 
 pub use bar::{LayeredBarRenderer, bar_logical_size};
 pub use context::GraphicsContext;

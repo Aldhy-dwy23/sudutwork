@@ -113,8 +113,65 @@ impl LayeredBarRenderer {
         h_px: i32,
         dpi: u32,
     ) {
-        if !self.canvas.ensure(w_px, h_px, dpi) {
+        if !self.render_frame(snap, cfg, pal, hovered, x_px, y_px, w_px, h_px, dpi) {
             return;
+        }
+
+        // Present premultiplied 32-bit BGRA directly via UpdateLayeredWindow with hardware DWM opacity
+        let eff_opacity = if hovered {
+            cfg.bar_opacity.clamp(20, 100).max(85)
+        } else {
+            cfg.bar_opacity.clamp(20, 100)
+        };
+        let alpha_byte = ((eff_opacity as u32 * 255 + 50) / 100) as u8;
+        let pt_dst = POINT { x: x_px, y: y_px };
+        let size = SIZE {
+            cx: w_px,
+            cy: h_px,
+        };
+        let pt_src = POINT { x: 0, y: 0 };
+        let blend = BLENDFUNCTION {
+            BlendOp: AC_SRC_OVER as u8,
+            BlendFlags: 0,
+            SourceConstantAlpha: alpha_byte,
+            AlphaFormat: AC_SRC_ALPHA as u8,
+        };
+        // SAFETY: Valid layered HWND and premultiplied 32-bit DIB DC on UI thread.
+        unsafe {
+            let _ = UpdateLayeredWindow(
+                hwnd,
+                HDC::default(),
+                Some(&pt_dst),
+                Some(&size),
+                self.canvas.dc,
+                Some(&pt_src),
+                COLORREF(0),
+                Some(&blend),
+                ULW_ALPHA,
+            );
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn bgra_pixels(&self) -> Option<&[u32]> {
+        self.canvas.bgra_pixels()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn render_frame(
+        &mut self,
+        snap: &NetworkSnapshot,
+        cfg: &AppConfig,
+        pal: &ResolvedPalette,
+        hovered: bool,
+        x_px: i32,
+        y_px: i32,
+        w_px: i32,
+        h_px: i32,
+        dpi: u32,
+    ) -> bool {
+        if !self.canvas.ensure(w_px, h_px, dpi) {
+            return false;
         }
 
         let slice = &snap.history[HISTORY_LEN.saturating_sub(40)..];
@@ -146,7 +203,7 @@ impl LayeredBarRenderer {
                 scale_kb: (snap.graph_scale_bps / 1024.0).round() as u64,
             };
             if self.last_idle_key.as_ref() == Some(&key) {
-                return;
+                return false;
             }
             self.last_idle_key = Some(key);
         } else {
@@ -348,39 +405,7 @@ impl LayeredBarRenderer {
             );
         }
 
-        // Present premultiplied 32-bit BGRA directly via UpdateLayeredWindow with hardware DWM opacity
-        let eff_opacity = if hovered {
-            cfg.bar_opacity.clamp(20, 100).max(85)
-        } else {
-            cfg.bar_opacity.clamp(20, 100)
-        };
-        let alpha_byte = ((eff_opacity as u32 * 255 + 50) / 100) as u8;
-        let pt_dst = POINT { x: x_px, y: y_px };
-        let size = SIZE {
-            cx: w_px,
-            cy: h_px,
-        };
-        let pt_src = POINT { x: 0, y: 0 };
-        let blend = BLENDFUNCTION {
-            BlendOp: AC_SRC_OVER as u8,
-            BlendFlags: 0,
-            SourceConstantAlpha: alpha_byte,
-            AlphaFormat: AC_SRC_ALPHA as u8,
-        };
-        // SAFETY: Valid layered HWND and premultiplied 32-bit DIB DC on UI thread.
-        unsafe {
-            let _ = UpdateLayeredWindow(
-                hwnd,
-                HDC::default(),
-                Some(&pt_dst),
-                Some(&size),
-                self.canvas.dc,
-                Some(&pt_src),
-                COLORREF(0),
-                Some(&blend),
-                ULW_ALPHA,
-            );
-        }
+        true
     }
 
     #[allow(clippy::too_many_arguments)]

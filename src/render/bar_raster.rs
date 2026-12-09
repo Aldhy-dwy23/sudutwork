@@ -279,6 +279,15 @@ impl PixelCanvas {
             }
         }
     }
+    #[cfg(test)]
+    pub(crate) fn bgra_pixels(&self) -> Option<&[u32]> {
+        if self.bits.is_null() || self.width <= 0 || self.height <= 0 {
+            return None;
+        }
+        let len = (self.width * self.height) as usize;
+        // SAFETY: `self.bits` points to `width * height` valid premultiplied BGRA pixels owned by `self`.
+        Some(unsafe { std::slice::from_raw_parts(self.bits, len) })
+    }
 }
 
 impl Drop for PixelCanvas {
