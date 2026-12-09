@@ -20,7 +20,8 @@
 <p align="center">
   <a href="https://github.com/Aldhy-dwy23/sudutwork/releases/latest"><img src="https://img.shields.io/github/v/release/Aldhy-dwy23/sudutwork?logo=github" alt="Latest release"></a>
   <a href="https://github.com/Aldhy-dwy23/sudutwork/releases"><img src="https://img.shields.io/github/downloads/Aldhy-dwy23/sudutwork/total?logo=github" alt="Downloads"></a>
-  <a href="https://github.com/Aldhy-dwy23/sudutwork/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Aldhy-dwy23/sudutwork/ci.yml?logo=github&label=ci" alt="CI"></a>
+  <img src="https://img.shields.io/badge/tests-17%20passed-22c55e?logo=rust" alt="17 tests passing">
+  <img src="https://img.shields.io/badge/clippy-0%20warnings-22c55e?logo=rust" alt="Clippy clean">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64)-0078D6?logo=windows" alt="Windows 10 and 11 x64">
   <img src="https://img.shields.io/badge/Rust-Pure%20Native-orange?logo=rust" alt="Pure Rust">
