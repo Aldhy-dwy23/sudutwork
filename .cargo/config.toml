@@ -1,0 +1,10 @@
+# Ensure release binaries are 100% self-contained with zero third-party DLLs
+# (no libunwind.dll on GNU/LLVM-MinGW, no vcruntime140.dll on MSVC).
+[target.x86_64-pc-windows-gnullvm]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

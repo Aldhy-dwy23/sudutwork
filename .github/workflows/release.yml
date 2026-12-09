@@ -1,0 +1,80 @@
+name: Release SudutWork
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run release build & Inno Setup packaging
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+          .\scripts\release.ps1
+
+      - name: Generate release notes
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart('v')
+          $repo = "${{ github.repository }}"
+          $sums = (Get-Content dist/SHA256SUMS.txt -Raw).Trim()
+          $lines = @(
+            "**SudutWork $tag** by **RareCeh.Dev** — lightweight native Windows 10 & 11 (64-bit) taskbar realtime network speed monitor in Pure Rust.",
+            "",
+            "### Downloads",
+            "",
+            "| File | When to choose |",
+            "| --- | --- |",
+            "| **``SudutWork_Setup_$ver.exe``** | **Recommended.** Standard installer with optional UAC-free logon task for live per-app ETW bandwidth monitoring. |",
+            "| **``SudutWork_Portable_$ver.exe``** | Standalone single EXE with zero external DLLs (runs anywhere without installing). |",
+            "| **``SHA256SUMS.txt``** | Cryptographic SHA-256 hashes for verifying downloaded binaries. |",
+            "",
+            "### Verify Your Download (SHA-256)",
+            "",
+            '```text',
+            $sums,
+            '```',
+            "",
+            '```powershell',
+            "Get-FileHash .\SudutWork_Setup_$ver.exe -Algorithm SHA256",
+            '```',
+            "",
+            "> [!NOTE]",
+            "> First-time launches on Windows may trigger a **Windows Defender SmartScreen** prompt because builds are not yet Authenticode-signed. Verify the SHA-256 above matches, then click **More info** -> **Run anyway**.",
+            "",
+            "See [CHANGELOG.md](https://github.com/$repo/blob/$tag/CHANGELOG.md) for full details."
+          )
+          Set-Content -Path dist/RELEASE_BODY.md -Value ($lines -join "`n") -Encoding UTF8
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "SudutWork ${{ github.ref_name }}"
+          body_path: dist/RELEASE_BODY.md
+          files: |
+            dist/SudutWork_Setup_*.exe
+            dist/SudutWork_Portable_*.exe
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

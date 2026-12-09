@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  check-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run unit tests
+        run: cargo test --locked
+
+      - name: Run clippy lints
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Verify version sync across Cargo.toml, sudutwork.rc, and SudutWork.iss
+        shell: pwsh
+        run: |
+          $cargo = Get-Content Cargo.toml -Raw
+          if ($cargo -notmatch '(?m)^version\s*=\s*"([^"]+)"') { throw "Missing version in Cargo.toml" }
+          $v = $Matches[1]
+          $iss = Get-Content installer/SudutWork.iss -Raw
+          if ($iss -notmatch [regex]::Escape("#define MyAppVersion `"$v`"")) {
+            throw "SudutWork.iss version mismatch (expected $v)"
+          }
+          $rc = Get-Content assets/sudutwork.rc -Raw
+          if ($rc -notmatch [regex]::Escape("VALUE `"FileVersion`", `"$v.0`"")) {
+            throw "sudutwork.rc FileVersion mismatch (expected $v.0)"
+          }
+          Write-Host "Version sync OK: $v"

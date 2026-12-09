@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug or visual glitch in SudutWork
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: SudutWork Version
+      description: Version shown in the Setting tab or installer filename
+      placeholder: "0.3.7"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows Edition
+      options:
+        - Windows 11 (64-bit)
+        - Windows 10 (64-bit)
+        - Windows on ARM64
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Setting -> ...
+        2. Toggle ...
+    validations:
+      required: false

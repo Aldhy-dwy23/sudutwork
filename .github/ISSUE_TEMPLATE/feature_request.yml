@@ -1,0 +1,12 @@
+name: Feature Request
+description: Suggest a feature or UI refinement for SudutWork
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like SudutWork to do?
+      description: Describe the feature and how it improves your workflow.
+    validations:
+      required: true
