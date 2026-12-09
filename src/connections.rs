@@ -183,8 +183,8 @@ fn query_established_tcp_pids() -> Vec<u32> {
             return Vec::new();
         }
         let table = &*(buf.as_ptr() as *const MIB_TCPTABLE_OWNER_PID);
-        let max_rows = (buf.len() - std::mem::size_of::<u32>())
-            / std::mem::size_of::<MIB_TCPROW_OWNER_PID>();
+        let max_rows =
+            (buf.len() - std::mem::size_of::<u32>()) / std::mem::size_of::<MIB_TCPROW_OWNER_PID>();
         let count = (table.dwNumEntries as usize).min(max_rows);
         let rows = std::slice::from_raw_parts(table.table.as_ptr(), count);
         let mut pids = Vec::with_capacity(count);
@@ -237,8 +237,8 @@ fn query_active_udp_pids() -> Vec<u32> {
             return Vec::new();
         }
         let table = &*(buf.as_ptr() as *const MIB_UDPTABLE_OWNER_PID);
-        let max_rows = (buf.len() - std::mem::size_of::<u32>())
-            / std::mem::size_of::<MIB_UDPROW_OWNER_PID>();
+        let max_rows =
+            (buf.len() - std::mem::size_of::<u32>()) / std::mem::size_of::<MIB_UDPROW_OWNER_PID>();
         let count = (table.dwNumEntries as usize).min(max_rows);
         let rows = std::slice::from_raw_parts(table.table.as_ptr(), count);
         let mut pids = Vec::with_capacity(count);

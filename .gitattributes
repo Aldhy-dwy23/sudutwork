@@ -1,0 +1,20 @@
+* text=auto
+
+# Rust sources, TOML, YAML, and Markdown use LF
+*.rs text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.svg text eol=lf
+
+# Windows scripts and installer assets use CRLF
+*.ps1 text eol=crlf
+*.iss text eol=crlf
+*.rc text eol=crlf
+*.manifest text eol=crlf
+
+# Binary files
+*.png binary
+*.ico binary
+*.exe binary

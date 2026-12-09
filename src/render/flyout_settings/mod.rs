@@ -303,7 +303,11 @@ fn paint_color_subtab(
         gfx.draw_text_aligned(
             rt,
             preset.short_label(),
-            if active { &gfx.fmt_body_med } else { &gfx.fmt_caption },
+            if active {
+                &gfx.fmt_body_med
+            } else {
+                &gfx.fmt_caption
+            },
             RectF::new(rect.x, rect.y + 33.0, rect.w, 16.0),
             if active {
                 pal.text_primary
@@ -362,7 +366,11 @@ pub(super) fn paint_version_footer(
     gfx: &GraphicsContext,
     pal: &ResolvedPalette,
 ) {
-    let ver = concat!("SudutWork v", env!("CARGO_PKG_VERSION"), " · by RareCeh.Dev");
+    let ver = concat!(
+        "SudutWork v",
+        env!("CARGO_PKG_VERSION"),
+        " · by RareCeh.Dev"
+    );
     gfx.draw_text_aligned(
         rt,
         ver,

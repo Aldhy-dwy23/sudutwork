@@ -9,9 +9,8 @@ use windows::Win32::System::Diagnostics::Etw::{
     CONTROLTRACE_HANDLE, CloseTrace, ControlTraceW, EVENT_CONTROL_CODE_ENABLE_PROVIDER,
     EVENT_RECORD, EVENT_TRACE_CONTROL_STOP, EVENT_TRACE_LOGFILEW, EVENT_TRACE_LOGFILEW_0,
     EVENT_TRACE_LOGFILEW_1, EVENT_TRACE_PROPERTIES, EVENT_TRACE_REAL_TIME_MODE, EnableTraceEx2,
-    OpenTraceW, PROCESS_TRACE_MODE_EVENT_RECORD, PROCESS_TRACE_MODE_REAL_TIME,
-    PROCESSTRACE_HANDLE, ProcessTrace, StartTraceW, TRACE_LEVEL_INFORMATION,
-    WNODE_FLAG_TRACED_GUID,
+    OpenTraceW, PROCESS_TRACE_MODE_EVENT_RECORD, PROCESS_TRACE_MODE_REAL_TIME, PROCESSTRACE_HANDLE,
+    ProcessTrace, StartTraceW, TRACE_LEVEL_INFORMATION, WNODE_FLAG_TRACED_GUID,
 };
 use windows::core::{GUID, PCWSTR, PWSTR, w};
 
@@ -67,10 +66,8 @@ unsafe extern "system" fn etw_event_callback(record: *mut EVENT_RECORD) {
             return;
         }
         let event_id = rec.EventHeader.EventDescriptor.Id;
-        let payload = std::slice::from_raw_parts(
-            rec.UserData as *const u8,
-            rec.UserDataLength as usize,
-        );
+        let payload =
+            std::slice::from_raw_parts(rec.UserData as *const u8, rec.UserDataLength as usize);
         let Some((raw_pid, size, dir)) = parse_kernel_network_event(event_id, payload) else {
             return;
         };

@@ -182,6 +182,7 @@ src/
 ├── ping.rs            # On-demand IcmpSendEcho latency probe (8-byte aligned reply buffer)
 ├── storage.rs         # Symlink/reparse-safe usage store & Desktop CSV exporter
 ├── config.rs          # TOML config persistence, sanitization & Windows 10/11 defaults
+├── autostart.rs       # HKCU Run & elevated Scheduled Task startup management
 ├── taskbar.rs         # Multi-monitor Shell_TrayWnd discovery & fullscreen detection
 ├── theme.rs           # Auto/Dark/Light palette & HSV color space math
 ├── render/            # GDI ClearType DIB taskbar rasterizer + Direct2D Fluent flyout

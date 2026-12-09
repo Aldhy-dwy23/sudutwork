@@ -166,12 +166,7 @@ pub(super) fn paint_system_subtab(
         rt,
         t.language_title,
         &gfx.fmt_body_med,
-        RectF::new(
-            x0,
-            layout.sys_lang_card.y,
-            162.0,
-            layout.sys_lang_card.h,
-        ),
+        RectF::new(x0, layout.sys_lang_card.y, 162.0, layout.sys_lang_card.h),
         pal.text_primary,
         DWRITE_TEXT_ALIGNMENT_LEADING,
     );

@@ -39,9 +39,7 @@ pub unsafe extern "system" fn flyout_wndproc(
                         } else {
                             Duration::from_secs(2)
                         };
-                        let due = ui
-                            .last_apps_refresh
-                            .is_none_or(|t| t.elapsed() >= interval);
+                        let due = ui.last_apps_refresh.is_none_or(|t| t.elapsed() >= interval);
                         Some(due)
                     })
                     .unwrap_or(false)
@@ -147,9 +145,9 @@ pub unsafe extern "system" fn flyout_wndproc(
                     && let Some(ui) = opt.as_ref()
                 {
                     let (lx, ly) = lparam_xy_logical(lparam, ui.dpi);
-                    if let Some(hit) =
-                        ui.layout
-                            .hit_test(ui.flyout_tab, ui.settings_subtab, lx, ly)
+                    if let Some(hit) = ui
+                        .layout
+                        .hit_test(ui.flyout_tab, ui.settings_subtab, lx, ly)
                     {
                         action_to_run = Some((hit, lx));
                     } else if ly <= 48.0 {

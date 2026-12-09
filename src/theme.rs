@@ -290,11 +290,7 @@ pub fn system_uses_dark_theme() -> bool {
             Some(&mut size),
         );
         let _ = RegCloseKey(hkey);
-        if get_status.is_err() {
-            true
-        } else {
-            val == 0
-        }
+        if get_status.is_err() { true } else { val == 0 }
     }
 }
 

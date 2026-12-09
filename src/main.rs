@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod app_traffic;
+mod autostart;
 mod config;
 mod connections;
 mod error;
@@ -26,9 +27,7 @@ use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::HiDpi::{
     DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext,
 };
-use windows::Win32::UI::WindowsAndMessaging::{
-    FindWindowW, PostMessageW, RegisterWindowMessageW,
-};
+use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, PostMessageW, RegisterWindowMessageW};
 use windows::core::{PCWSTR, w};
 
 pub const SHOW_WINDOW_MSG_NAME: PCWSTR = w!("SudutWorkShowWindowMsg");
@@ -42,7 +41,8 @@ impl SingleInstanceGuard {
     fn acquire() -> Option<Self> {
         // SAFETY: Creating a named mutex for single-instance protection.
         unsafe {
-            let handle = CreateMutexW(None, false, w!("Local\\SudutWorkNetworkMonitorMutex")).ok()?;
+            let handle =
+                CreateMutexW(None, false, w!("Local\\SudutWorkNetworkMonitorMutex")).ok()?;
             if GetLastError() == ERROR_ALREADY_EXISTS {
                 let _ = CloseHandle(handle);
                 return None;

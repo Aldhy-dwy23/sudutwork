@@ -66,7 +66,9 @@ impl GraphicsContext {
             // Use Segoe UI Variable Small on Windows 11, cleanly falling back to Segoe UI on Windows 10.
             let mut ui_font: PCWSTR = w!("Segoe UI");
             let mut sys_fonts: Option<IDWriteFontCollection> = None;
-            if dwrite.GetSystemFontCollection(&mut sys_fonts, false).is_ok()
+            if dwrite
+                .GetSystemFontCollection(&mut sys_fonts, false)
+                .is_ok()
                 && let Some(coll) = sys_fonts
             {
                 let mut idx = 0u32;

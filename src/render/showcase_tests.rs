@@ -40,8 +40,8 @@ fn sample_snapshot() -> NetworkSnapshot {
     let mut history = [SpeedSample::default(); HISTORY_LEN];
     for (i, slot) in history.iter_mut().enumerate() {
         let t = i as f64;
-        let dl_mb = (14.0 + 18.0 * (t * 0.16).sin() + 9.0 * (t * 0.37).cos() + 0.35 * t)
-            .clamp(2.5, 48.0);
+        let dl_mb =
+            (14.0 + 18.0 * (t * 0.16).sin() + 9.0 * (t * 0.37).cos() + 0.35 * t).clamp(2.5, 48.0);
         let ul_mb = (3.0 + 3.2 * (t * 0.21 + 1.0).cos() + 1.8 * (t * 0.43).sin()).clamp(0.6, 11.5);
         *slot = SpeedSample {
             download_bps: dl_mb * 1_048_576.0,
@@ -162,27 +162,28 @@ fn render_readme_screenshots() {
     let fw = (FLYOUT_WIDTH * scale).round() as i32;
     let fh = (FLYOUT_HEIGHT * scale).round() as i32;
 
-    let mut render_fly = |filename: &str,
-                          tab: FlyoutTab,
-                          sub: SettingsSubTab,
-                          dark: bool,
-                          preset: ColorPreset| {
-        cfg.color_preset = preset;
-        cfg.theme_mode = if dark { ThemeMode::Dark } else { ThemeMode::Light };
-        let pal = ResolvedPalette::build(
-            dark,
-            preset,
-            cfg.custom_download_rgb(),
-            cfg.custom_upload_rgb(),
-        );
-        flyout.render_to_dc(
-            &gfx, &layout, tab, sub, &snap, &cfg, &pal, true, 1, 14, &apps, true, None, None,
-            -999.0, -999.0, dpi,
-        );
-        if let Some(px) = flyout.bgra_pixels() {
-            save_bmp_rgba(&out_dir.join(filename), px, fw, fh);
-        }
-    };
+    let mut render_fly =
+        |filename: &str, tab: FlyoutTab, sub: SettingsSubTab, dark: bool, preset: ColorPreset| {
+            cfg.color_preset = preset;
+            cfg.theme_mode = if dark {
+                ThemeMode::Dark
+            } else {
+                ThemeMode::Light
+            };
+            let pal = ResolvedPalette::build(
+                dark,
+                preset,
+                cfg.custom_download_rgb(),
+                cfg.custom_upload_rgb(),
+            );
+            flyout.render_to_dc(
+                &gfx, &layout, tab, sub, &snap, &cfg, &pal, true, 1, 14, &apps, true, None, None,
+                -999.0, -999.0, dpi,
+            );
+            if let Some(px) = flyout.bgra_pixels() {
+                save_bmp_rgba(&out_dir.join(filename), px, fw, fh);
+            }
+        };
 
     render_fly(
         "flyout_monitor_dark.bmp",

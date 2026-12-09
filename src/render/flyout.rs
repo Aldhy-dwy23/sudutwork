@@ -9,9 +9,9 @@ use windows::Win32::Graphics::Direct2D::{
 };
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::Graphics::Gdi::{
-    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, CreateCompatibleDC,
-    CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint, HBITMAP, HDC, HGDIOBJ,
-    PAINTSTRUCT, SRCCOPY, SelectObject,
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, CreateCompatibleDC, CreateDIBSection,
+    DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint, HBITMAP, HDC, HGDIOBJ, PAINTSTRUCT, SRCCOPY,
+    SelectObject,
 };
 use windows::core::Interface;
 
@@ -282,9 +282,7 @@ impl FlyoutRenderer {
 
             match tab {
                 FlyoutTab::Monitor => {
-                    paint_monitor_tab(
-                        &rt, gfx, layout, snap, cfg, pal, hovered, mouse_x, mouse_y,
-                    );
+                    paint_monitor_tab(&rt, gfx, layout, snap, cfg, pal, hovered, mouse_x, mouse_y);
                 }
                 FlyoutTab::History => {
                     paint_history_tab(

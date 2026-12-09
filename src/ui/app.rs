@@ -12,7 +12,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{PCWSTR, w};
 
 use crate::SHOW_WINDOW_MSG_NAME;
-use crate::config::{AppConfig, ThemeMode, is_autostart_enabled};
+use crate::autostart::is_autostart_enabled;
+use crate::config::{AppConfig, ThemeMode};
 use crate::error::Result;
 use crate::net::NetMonitorHandle;
 use crate::render::{FlyoutRenderer, LayeredBarRenderer};

@@ -21,7 +21,9 @@ const MAX_USAGE_FILE_BYTES: u64 = 2 * 1024 * 1024; // 2 MB cap against tampered 
 /// Returns `true` if `path` exists and is a symlink or NTFS reparse point (junction).
 fn is_reparse_or_symlink(path: &Path) -> bool {
     match fs::symlink_metadata(path) {
-        Ok(m) => m.file_type().is_symlink() || (m.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) != 0,
+        Ok(m) => {
+            m.file_type().is_symlink() || (m.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) != 0
+        }
         Err(_) => false,
     }
 }

@@ -3,7 +3,8 @@ use std::time::Instant;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::SetCapture;
 
-use crate::config::{AdapterSelection, set_autostart};
+use crate::autostart::set_autostart;
+use crate::config::AdapterSelection;
 use crate::connections::open_resource_monitor;
 use crate::i18n::tr;
 use crate::ping::PingProbe;
@@ -206,10 +207,8 @@ pub fn execute_flyout_action(flyout_hwnd: HWND, hit: HitAction, click_x: f32) {
             HitAction::TogglePing => {
                 ui.cfg.ping_enabled = !ui.cfg.ping_enabled;
                 if ui.cfg.ping_enabled {
-                    ui.ping_probe = Some(PingProbe::start(
-                        ui.cfg.ping_host.clone(),
-                        ui.flyout_hwnd,
-                    ));
+                    ui.ping_probe =
+                        Some(PingProbe::start(ui.cfg.ping_host.clone(), ui.flyout_hwnd));
                 } else {
                     ui.ping_probe = None;
                 }

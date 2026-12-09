@@ -9,7 +9,12 @@ use crate::theme::{ResolvedPalette, rgba};
 use crate::ui::layout::RectF;
 
 /// Recessed Fluent trough that houses segmented control items cleanly without noisy outlines.
-pub fn draw_segmented_track(rt: &ID2D1RenderTarget, rect: RectF, pal: &ResolvedPalette, radius: f32) {
+pub fn draw_segmented_track(
+    rt: &ID2D1RenderTarget,
+    rect: RectF,
+    pal: &ResolvedPalette,
+    radius: f32,
+) {
     let bg_col = if pal.is_dark {
         rgba(0, 0, 0, 0.24)
     } else {
@@ -95,7 +100,11 @@ pub fn draw_segment_item(
     gfx.draw_text_aligned(
         rt,
         label,
-        if active { &gfx.fmt_body_med } else { &gfx.fmt_body },
+        if active {
+            &gfx.fmt_body_med
+        } else {
+            &gfx.fmt_body
+        },
         rect,
         text_col,
         DWRITE_TEXT_ALIGNMENT_CENTER,
@@ -276,7 +285,13 @@ pub fn draw_row_divider(rt: &ID2D1RenderTarget, x0: f32, x1: f32, y: f32, pal: &
     // SAFETY: Direct2D 1px hairline separator.
     unsafe {
         if let Ok(b) = rt.CreateSolidColorBrush(&pal.divider, None) {
-            rt.DrawLine(D2D_POINT_2F { x: x0, y }, D2D_POINT_2F { x: x1, y }, &b, 1.0, None);
+            rt.DrawLine(
+                D2D_POINT_2F { x: x0, y },
+                D2D_POINT_2F { x: x1, y },
+                &b,
+                1.0,
+                None,
+            );
         }
     }
 }

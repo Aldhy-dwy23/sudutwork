@@ -145,7 +145,11 @@ pub fn show_context_menu(hwnd: HWND, cfg: &AppConfig, autostart: bool) {
         add_item(CMD_OPEN_SETTINGS, t.tray_open_settings, false);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        add_item(CMD_UNIT_MB, t.tray_unit_mb, cfg.unit_mode == UnitMode::MbPerSec);
+        add_item(
+            CMD_UNIT_MB,
+            t.tray_unit_mb,
+            cfg.unit_mode == UnitMode::MbPerSec,
+        );
         add_item(
             CMD_UNIT_AUTOBYTES,
             t.tray_unit_autobytes,
@@ -186,9 +190,21 @@ pub fn show_context_menu(hwnd: HWND, cfg: &AppConfig, autostart: bool) {
         add_item(CMD_TOGGLE_ROW_ORDER, t.tray_row_dl_top, cfg.download_on_top);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        add_item(CMD_THEME_AUTO, t.tray_theme_auto, cfg.theme_mode == ThemeMode::Auto);
-        add_item(CMD_THEME_DARK, t.tray_theme_dark, cfg.theme_mode == ThemeMode::Dark);
-        add_item(CMD_THEME_LIGHT, t.tray_theme_light, cfg.theme_mode == ThemeMode::Light);
+        add_item(
+            CMD_THEME_AUTO,
+            t.tray_theme_auto,
+            cfg.theme_mode == ThemeMode::Auto,
+        );
+        add_item(
+            CMD_THEME_DARK,
+            t.tray_theme_dark,
+            cfg.theme_mode == ThemeMode::Dark,
+        );
+        add_item(
+            CMD_THEME_LIGHT,
+            t.tray_theme_light,
+            cfg.theme_mode == ThemeMode::Light,
+        );
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
         add_item(

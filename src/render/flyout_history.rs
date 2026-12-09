@@ -239,7 +239,11 @@ pub fn paint_history_tab(
             92.0,
             16.0,
         ),
-        if etw_live { pal.online_dot } else { pal.text_muted },
+        if etw_live {
+            pal.online_dot
+        } else {
+            pal.text_muted
+        },
         DWRITE_TEXT_ALIGNMENT_TRAILING,
     );
 
@@ -292,12 +296,7 @@ pub fn paint_history_tab(
                     rt,
                     &dl_txt,
                     &gfx.fmt_caption,
-                    RectF::new(
-                        layout.hist_apps_card.right() - 164.0,
-                        ry + 1.0,
-                        76.0,
-                        18.0,
-                    ),
+                    RectF::new(layout.hist_apps_card.right() - 164.0, ry + 1.0, 76.0, 18.0),
                     dl_col,
                     DWRITE_TEXT_ALIGNMENT_TRAILING,
                 );
@@ -305,12 +304,7 @@ pub fn paint_history_tab(
                     rt,
                     &ul_txt,
                     &gfx.fmt_caption,
-                    RectF::new(
-                        layout.hist_apps_card.right() - 84.0,
-                        ry + 1.0,
-                        72.0,
-                        18.0,
-                    ),
+                    RectF::new(layout.hist_apps_card.right() - 84.0, ry + 1.0, 72.0, 18.0),
                     ul_col,
                     DWRITE_TEXT_ALIGNMENT_TRAILING,
                 );
@@ -333,12 +327,7 @@ pub fn paint_history_tab(
                     rt,
                     &conn_str,
                     &gfx.fmt_caption,
-                    RectF::new(
-                        layout.hist_apps_card.right() - 122.0,
-                        ry + 1.0,
-                        110.0,
-                        18.0,
-                    ),
+                    RectF::new(layout.hist_apps_card.right() - 122.0, ry + 1.0, 110.0, 18.0),
                     pal.download.to_d2d(0.92),
                     DWRITE_TEXT_ALIGNMENT_TRAILING,
                 );
@@ -409,7 +398,11 @@ fn draw_usage_card(
         RectF::new(rect.x + 12.0, rect.y + 21.0, rect.w - 24.0, 22.0),
         pal.text_primary,
     );
-    let detail = format!("↓ {} · ↑ {}", format_total_bytes(rx_bytes), format_total_bytes(tx_bytes));
+    let detail = format!(
+        "↓ {} · ↑ {}",
+        format_total_bytes(rx_bytes),
+        format_total_bytes(tx_bytes)
+    );
     gfx.draw_text_tabular(
         rt,
         &detail,

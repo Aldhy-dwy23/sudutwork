@@ -195,7 +195,8 @@ pub fn paint_monitor_tab(
         let ratio = layout.graph_plot.x_ratio(mouse_x);
         let idx = ((ratio * (HISTORY_LEN - 1) as f32).round() as usize).min(HISTORY_LEN - 1);
         let sample = snap.history[idx];
-        let cx = layout.graph_plot.x + (idx as f32 / (HISTORY_LEN - 1) as f32) * layout.graph_plot.w;
+        let cx =
+            layout.graph_plot.x + (idx as f32 / (HISTORY_LEN - 1) as f32) * layout.graph_plot.w;
         // SAFETY: Direct2D crosshair line.
         unsafe {
             if let Ok(line_b) = rt.CreateSolidColorBrush(&pal.text_muted, None) {
@@ -217,7 +218,10 @@ pub fn paint_monitor_tab(
         let hover_dl = format_speed_detailed(sample.download_bps, cfg.unit_mode).combined();
         let hover_ul = format_speed_detailed(sample.upload_bps, cfg.unit_mode).combined();
         let secs_ago = HISTORY_LEN - 1 - idx;
-        let tip = format!("-{secs_ago}{} · ↓ {hover_dl} · ↑ {hover_ul}", t.sec_unit_short);
+        let tip = format!(
+            "-{secs_ago}{} · ↓ {hover_dl} · ↑ {hover_ul}",
+            t.sec_unit_short
+        );
         gfx.draw_text_aligned(
             rt,
             &tip,

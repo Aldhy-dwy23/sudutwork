@@ -8,13 +8,12 @@ use windows::Win32::UI::Controls::Dialogs::{
 };
 use windows::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
 
-use crate::config::{DockPosition, TaskbarDisplayMode, ThemeMode, UnitMode, set_autostart};
+use crate::autostart::set_autostart;
+use crate::config::{DockPosition, TaskbarDisplayMode, ThemeMode, UnitMode};
 use crate::i18n::Language;
 use crate::theme::Rgb;
 use crate::ui::layout::FlyoutTab;
-use crate::ui::state::{
-    APP, HueDrag, configure_flyout_dwm, current_palette, effective_is_dark,
-};
+use crate::ui::state::{APP, HueDrag, configure_flyout_dwm, current_palette, effective_is_dark};
 use crate::ui::tray::{
     CMD_DISP_BOTH, CMD_DISP_DOWNLOAD, CMD_DISP_GRAPH, CMD_DISP_SPEED, CMD_EXIT, CMD_LANG_EN,
     CMD_LANG_ID, CMD_OPEN_HISTORY, CMD_OPEN_MONITOR, CMD_OPEN_SETTINGS, CMD_POS_FLOAT,

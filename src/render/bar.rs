@@ -125,10 +125,7 @@ impl LayeredBarRenderer {
         };
         let alpha_byte = ((eff_opacity as u32 * 255 + 50) / 100) as u8;
         let pt_dst = POINT { x: x_px, y: y_px };
-        let size = SIZE {
-            cx: w_px,
-            cy: h_px,
-        };
+        let size = SIZE { cx: w_px, cy: h_px };
         let pt_src = POINT { x: 0, y: 0 };
         let blend = BLENDFUNCTION {
             BlendOp: AC_SRC_OVER as u8,
@@ -434,8 +431,14 @@ impl LayeredBarRenderer {
         let letter = if is_upload { "U:" } else { "D:" };
         match style {
             IndicatorStyle::Triangle => {
-                self.canvas
-                    .draw_triangle(8.5 * s, center_y * s, 4.4 * s, 3.8 * s, is_upload, color);
+                self.canvas.draw_triangle(
+                    8.5 * s,
+                    center_y * s,
+                    4.4 * s,
+                    3.8 * s,
+                    is_upload,
+                    color,
+                );
             }
             IndicatorStyle::LetterDU => {
                 self.canvas.draw_text_alpha(
@@ -451,8 +454,14 @@ impl LayeredBarRenderer {
                 );
             }
             IndicatorStyle::Both => {
-                self.canvas
-                    .draw_triangle(7.0 * s, center_y * s, 3.2 * s, 2.9 * s, is_upload, color);
+                self.canvas.draw_triangle(
+                    7.0 * s,
+                    center_y * s,
+                    3.2 * s,
+                    2.9 * s,
+                    is_upload,
+                    color,
+                );
                 self.canvas.draw_text_alpha(
                     letter,
                     f_bold,

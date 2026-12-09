@@ -178,10 +178,7 @@ pub fn open_flyout(tab: Option<FlyoutTab>) {
         } else {
             // Default: centered cleanly on the active monitor's work area like standard desktop apps
             let (mx, my, mw, mh) = monitor_work_area_for_hwnd(ui.bar_hwnd);
-            (
-                mx + ((mw - fw) / 2).max(8),
-                my + ((mh - fh) / 2).max(8),
-            )
+            (mx + ((mw - fw) / 2).max(8), my + ((mh - fh) / 2).max(8))
         };
 
         show_params = Some((ui.flyout_hwnd, fx, fy, fw, fh, effective_is_dark(ui)));

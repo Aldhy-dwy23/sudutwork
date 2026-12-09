@@ -208,7 +208,10 @@ pub fn enumerate_taskbars() -> Vec<TaskbarMetrics> {
     };
     // SAFETY: `EnumWindows` invokes callback synchronously while `ctx` is live on stack.
     unsafe {
-        let _ = EnumWindows(Some(enum_taskbars_cb), LPARAM(&mut ctx as *mut EnumCtx as isize));
+        let _ = EnumWindows(
+            Some(enum_taskbars_cb),
+            LPARAM(&mut ctx as *mut EnumCtx as isize),
+        );
     }
 
     let widgets_enabled = read_explorer_dword(w!("TaskbarDa"), 0) != 0;
@@ -253,9 +256,7 @@ pub fn compute_widget_rect(
     let scale = tb.scale();
     let w = (logical_width * scale).round() as i32;
     let tb_h = (tb.taskbar_rect.bottom - tb.taskbar_rect.top).max(32);
-    let h = ((logical_height * scale).round() as i32)
-        .min(tb_h)
-        .max(28);
+    let h = ((logical_height * scale).round() as i32).min(tb_h).max(28);
     let offset = (cfg.horizontal_offset as f32 * scale).round() as i32;
 
     match cfg.position {
@@ -299,7 +300,12 @@ pub fn monitor_work_area_for_hwnd(hwnd: HWND) -> (i32, i32, i32, i32) {
         };
         if GetMonitorInfoW(hmon, &mut mi).as_bool() {
             let r = mi.rcWork;
-            return (r.left, r.top, (r.right - r.left).max(400), (r.bottom - r.top).max(300));
+            return (
+                r.left,
+                r.top,
+                (r.right - r.left).max(400),
+                (r.bottom - r.top).max(300),
+            );
         }
     }
     virtual_screen_bounds()
