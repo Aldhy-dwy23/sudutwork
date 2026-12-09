@@ -5,6 +5,7 @@ mod config;
 mod connections;
 mod error;
 mod format;
+mod i18n;
 mod metrics;
 mod net;
 mod ping;

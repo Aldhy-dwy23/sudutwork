@@ -5,6 +5,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::SetCapture;
 
 use crate::config::{AdapterSelection, set_autostart};
 use crate::connections::open_resource_monitor;
+use crate::i18n::tr;
 use crate::ping::PingProbe;
 use crate::ui::layout::{FlyoutTab, HitAction};
 use crate::ui::state::{APP, HueDrag, configure_flyout_dwm, current_snapshot, effective_is_dark};
@@ -95,9 +96,10 @@ pub fn execute_flyout_action(flyout_hwnd: HWND, hit: HitAction, click_x: f32) {
                 ui.settings_subtab = sub;
             }
             HitAction::ExportCsv => {
+                let s = tr(ui.cfg.language);
                 let msg = match ui.net.export_usage_csv() {
-                    Ok(_) => "Tersimpan di Desktop ✓".to_string(),
-                    Err(_) => "Gagal ekspor CSV".to_string(),
+                    Ok(_) => s.saved_desktop.to_string(),
+                    Err(_) => s.export_failed.to_string(),
                 };
                 ui.export_feedback = Some((msg, Instant::now()));
             }
@@ -160,6 +162,10 @@ pub fn execute_flyout_action(flyout_hwnd: HWND, hit: HitAction, click_x: f32) {
             }
             HitAction::SetUnit(mode) => {
                 ui.cfg.unit_mode = mode;
+                let _ = ui.cfg.save();
+            }
+            HitAction::SetLanguage(lang) => {
+                ui.cfg.language = lang;
                 let _ = ui.cfg.save();
             }
             HitAction::SetTheme(theme) => {

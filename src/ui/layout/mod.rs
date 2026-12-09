@@ -3,6 +3,7 @@ mod hit_test;
 use windows::Win32::Graphics::Direct2D::Common::D2D_RECT_F;
 
 use crate::config::{DockPosition, IndicatorStyle, TaskbarDisplayMode, ThemeMode, UnitMode};
+use crate::i18n::{Language, tr};
 use crate::theme::ColorPreset;
 
 pub const FLYOUT_WIDTH: f32 = 400.0;
@@ -30,11 +31,12 @@ impl SettingsSubTab {
         SettingsSubTab::System,
     ];
 
-    pub const fn label(self) -> &'static str {
+    pub const fn tr_label(self, lang: Language) -> &'static str {
+        let s = tr(lang);
         match self {
-            SettingsSubTab::Display => "Tampilan",
-            SettingsSubTab::Color => "Warna",
-            SettingsSubTab::System => "Sistem",
+            SettingsSubTab::Display => s.sub_display,
+            SettingsSubTab::Color => s.sub_color,
+            SettingsSubTab::System => s.sub_system,
         }
     }
 }
@@ -74,6 +76,7 @@ pub enum HitAction {
     HueUpload,
     // Setting -> System
     SetUnit(UnitMode),
+    SetLanguage(Language),
     SetPosition(DockPosition),
     OffsetMinus,
     OffsetPlus,
@@ -197,6 +200,9 @@ pub struct FlyoutLayout {
     pub sys_unit_card: RectF,
     pub sys_unit_track: RectF,
     pub unit_btns: [RectF; 3],
+    pub sys_lang_card: RectF,
+    pub sys_lang_track: RectF,
+    pub lang_btns: [RectF; 2],
     pub sys_toggles_card: RectF,
     pub row_ping: RectF,
     pub row_fullscreen: RectF,
@@ -340,38 +346,47 @@ impl FlyoutLayout {
         let manual_ul_hue = RectF::new(c_in_x + 108.0, 382.0, c_in_w - 108.0, 16.0);
 
         // Setting -> System sub-tab
-        let sys_pos_card = RectF::new(pad, 96.0, inner_w, 122.0);
+        let sys_pos_card = RectF::new(pad, 96.0, inner_w, 116.0);
         let pos_w = 216.0;
-        let sys_pos_track = RectF::new(c_in_x, 126.0, pos_w, 28.0);
+        let sys_pos_track = RectF::new(c_in_x, 124.0, pos_w, 28.0);
         let pb_w = pos_w / 3.0;
         let pos_btns = [
-            RectF::new(c_in_x, 126.0, pb_w, 28.0),
-            RectF::new(c_in_x + pb_w, 126.0, pb_w, 28.0),
-            RectF::new(c_in_x + pb_w * 2.0, 126.0, pb_w, 28.0),
+            RectF::new(c_in_x, 124.0, pb_w, 28.0),
+            RectF::new(c_in_x + pb_w, 124.0, pb_w, 28.0),
+            RectF::new(c_in_x + pb_w * 2.0, 124.0, pb_w, 28.0),
         ];
         let off_right = c_in_x + c_in_w;
-        let offset_plus = RectF::new(off_right - 28.0, 126.0, 28.0, 28.0);
-        let offset_minus = RectF::new(off_right - 114.0, 126.0, 28.0, 28.0);
+        let offset_plus = RectF::new(off_right - 28.0, 124.0, 28.0, 28.0);
+        let offset_minus = RectF::new(off_right - 114.0, 124.0, 28.0, 28.0);
 
-        let sys_monitor = RectF::new(c_in_x, 178.0, 152.0, 28.0);
-        let sys_int_track = RectF::new(c_in_x + 164.0, 178.0, c_in_w - 164.0, 28.0);
+        let sys_monitor = RectF::new(c_in_x, 172.0, 152.0, 28.0);
+        let sys_int_track = RectF::new(c_in_x + 164.0, 172.0, c_in_w - 164.0, 28.0);
         let iw = sys_int_track.w * 0.5;
-        let sys_int_1000 = RectF::new(sys_int_track.x, 178.0, iw, 28.0);
-        let sys_int_500 = RectF::new(sys_int_track.x + iw, 178.0, iw, 28.0);
+        let sys_int_1000 = RectF::new(sys_int_track.x, 172.0, iw, 28.0);
+        let sys_int_500 = RectF::new(sys_int_track.x + iw, 172.0, iw, 28.0);
 
-        let sys_unit_card = RectF::new(pad, 228.0, inner_w, 66.0);
-        let sys_unit_track = RectF::new(c_in_x, 256.0, c_in_w, 28.0);
+        let sys_unit_card = RectF::new(pad, 220.0, inner_w, 62.0);
+        let sys_unit_track = RectF::new(c_in_x, 246.0, c_in_w, 28.0);
         let uw = c_in_w / 3.0;
         let unit_btns = [
-            RectF::new(c_in_x, 256.0, uw, 28.0),
-            RectF::new(c_in_x + uw, 256.0, uw, 28.0),
-            RectF::new(c_in_x + uw * 2.0, 256.0, uw, 28.0),
+            RectF::new(c_in_x, 246.0, uw, 28.0),
+            RectF::new(c_in_x + uw, 246.0, uw, 28.0),
+            RectF::new(c_in_x + uw * 2.0, 246.0, uw, 28.0),
         ];
 
-        let sys_toggles_card = RectF::new(pad, 302.0, inner_w, 138.0);
-        let row_ping = RectF::new(pad, 302.0, inner_w, 46.0);
-        let row_fullscreen = RectF::new(pad, 348.0, inner_w, 46.0);
-        let row_autostart = RectF::new(pad, 394.0, inner_w, 46.0);
+        let sys_lang_card = RectF::new(pad, 290.0, inner_w, 46.0);
+        let lang_w = 172.0;
+        let sys_lang_track = RectF::new(c_in_x + c_in_w - lang_w, 299.0, lang_w, 28.0);
+        let lw = lang_w * 0.5;
+        let lang_btns = [
+            RectF::new(sys_lang_track.x, 299.0, lw, 28.0),
+            RectF::new(sys_lang_track.x + lw, 299.0, lw, 28.0),
+        ];
+
+        let sys_toggles_card = RectF::new(pad, 344.0, inner_w, 132.0);
+        let row_ping = RectF::new(pad, 344.0, inner_w, 44.0);
+        let row_fullscreen = RectF::new(pad, 388.0, inner_w, 44.0);
+        let row_autostart = RectF::new(pad, 432.0, inner_w, 44.0);
 
         Self {
             header_tabs_track,
@@ -434,6 +449,9 @@ impl FlyoutLayout {
             sys_unit_card,
             sys_unit_track,
             unit_btns,
+            sys_lang_card,
+            sys_lang_track,
+            lang_btns,
             sys_toggles_card,
             row_ping,
             row_fullscreen,

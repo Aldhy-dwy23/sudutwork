@@ -6,6 +6,7 @@ use windows::Win32::Graphics::DirectWrite::{
 };
 
 use crate::config::{AppConfig, IndicatorStyle, TaskbarDisplayMode, ThemeMode};
+use crate::i18n::tr;
 use crate::render::context::GraphicsContext;
 use crate::render::fluent_controls::{
     draw_row_divider, draw_segment_item, draw_segmented_track, draw_setting_toggle_row,
@@ -28,14 +29,14 @@ pub fn paint_settings_tab(
     monitor_count: usize,
     hovered: Option<HitAction>,
 ) {
-    // Sub-navigation segmented bar (Tampilan | Warna | Sistem)
+    // Sub-navigation segmented bar (Display | Colors | System)
     draw_segmented_track(rt, layout.set_subnav_track, pal, 8.0);
     for (rect, st) in layout.set_subnav_btns.iter().zip(SettingsSubTab::ALL) {
         draw_segment_item(
             rt,
             gfx,
             *rect,
-            st.label(),
+            st.tr_label(cfg.language),
             subtab == st,
             hovered == Some(HitAction::SetSettingsSubTab(st)),
             pal,
@@ -67,6 +68,7 @@ fn paint_display_subtab(
     pal: &ResolvedPalette,
     hovered: Option<HitAction>,
 ) {
+    let t = tr(cfg.language);
     let x0 = layout.disp_main_card.x + 12.0;
     let x1 = layout.disp_main_card.right() - 12.0;
 
@@ -76,19 +78,19 @@ fn paint_display_subtab(
         rt,
         gfx,
         layout.disp_widget_card,
-        "Widget di Taskbar",
-        "Aktifkan atau sembunyikan tampilan kecepatan di sudut taskbar",
+        t.widget_toggle_title,
+        t.widget_toggle_desc,
         cfg.show_taskbar_widget,
         hovered == Some(HitAction::ToggleTaskbarWidget),
         pal,
     );
 
-    // Card 1: Mode Tampilan + Ikon Indikator + Urutan Baris
+    // Card 1: Display Mode + Indicator + Top Row
     draw_card(rt, layout.disp_main_card, pal, 10.0);
 
     gfx.draw_text_tabular(
         rt,
-        "Mode Tampilan",
+        t.display_mode_sec,
         &gfx.fmt_section,
         RectF::new(x0, 162.0, 200.0, 16.0),
         pal.text_secondary,
@@ -99,7 +101,7 @@ fn paint_display_subtab(
             rt,
             gfx,
             *rect,
-            mode.label(),
+            mode.tr_label(cfg.language),
             cfg.display_mode == mode,
             hovered == Some(HitAction::SetDisplayMode(mode)),
             pal,
@@ -111,7 +113,7 @@ fn paint_display_subtab(
 
     gfx.draw_text_tabular(
         rt,
-        "Ikon Indikator",
+        t.indicator_sec,
         &gfx.fmt_section,
         RectF::new(x0, 223.0, 200.0, 16.0),
         pal.text_secondary,
@@ -134,7 +136,7 @@ fn paint_display_subtab(
 
     gfx.draw_text_aligned(
         rt,
-        "Baris Atas",
+        t.top_row,
         &gfx.fmt_body_med,
         RectF::new(x0, 290.0, 120.0, 28.0),
         pal.text_primary,
@@ -145,7 +147,7 @@ fn paint_display_subtab(
         rt,
         gfx,
         layout.order_up_btn,
-        "▲ Unggah",
+        t.row_upload,
         !cfg.download_on_top,
         hovered == Some(HitAction::SetRowOrder(false)),
         pal,
@@ -155,18 +157,18 @@ fn paint_display_subtab(
         rt,
         gfx,
         layout.order_dl_btn,
-        "▼ Unduh",
+        t.row_download,
         cfg.download_on_top,
         hovered == Some(HitAction::SetRowOrder(true)),
         pal,
         5.0,
     );
 
-    // Card 2: Kecerahan Taskbar slider
+    // Card 2: Taskbar Opacity slider
     draw_card(rt, layout.disp_opacity_card, pal, 10.0);
     gfx.draw_text_aligned(
         rt,
-        "Kecerahan Taskbar",
+        t.opacity_title,
         &gfx.fmt_body_med,
         RectF::new(x0, 344.0, 210.0, 17.0),
         pal.text_primary,
@@ -174,9 +176,9 @@ fn paint_display_subtab(
     );
     gfx.draw_text_aligned(
         rt,
-        "Redupkan agar lebih fokus saat bekerja",
+        t.opacity_desc,
         &gfx.fmt_caption,
-        RectF::new(x0, 362.0, 240.0, 15.0),
+        RectF::new(x0, 362.0, 260.0, 15.0),
         pal.text_muted,
         DWRITE_TEXT_ALIGNMENT_LEADING,
     );
@@ -191,14 +193,14 @@ fn paint_display_subtab(
     );
     draw_opacity_slider(rt, layout.opacity_slider, cfg.bar_opacity, pal);
 
-    // Card 3: Toggle Label Skala Grafik
+    // Card 3: Toggle Graph Scale Label
     draw_card(rt, layout.disp_scale_card, pal, 10.0);
     draw_setting_toggle_row(
         rt,
         gfx,
         layout.disp_scale_card,
-        "Label Skala Grafik",
-        "Tampilkan batas puncak (mis. 0.1 MB) di samping grafik",
+        t.scale_title,
+        t.scale_desc,
         cfg.show_graph_scale,
         hovered == Some(HitAction::ToggleGraphScale),
         pal,
@@ -215,14 +217,15 @@ fn paint_color_subtab(
     pal: &ResolvedPalette,
     hovered: Option<HitAction>,
 ) {
+    let t = tr(cfg.language);
     let x0 = layout.col_theme_card.x + 12.0;
     let x1 = layout.col_theme_card.right() - 12.0;
 
-    // Card 1: Tema Aplikasi & Taskbar
+    // Card 1: Theme
     draw_card(rt, layout.col_theme_card, pal, 10.0);
     gfx.draw_text_tabular(
         rt,
-        "Tema Aplikasi & Taskbar",
+        t.theme_sec,
         &gfx.fmt_section,
         RectF::new(x0, 104.0, 220.0, 16.0),
         pal.text_secondary,
@@ -233,7 +236,7 @@ fn paint_color_subtab(
             rt,
             gfx,
             *rect,
-            theme.label(),
+            theme.tr_label(cfg.language),
             cfg.theme_mode == theme,
             hovered == Some(HitAction::SetTheme(theme)),
             pal,
@@ -241,18 +244,23 @@ fn paint_color_subtab(
         );
     }
 
-    // Card 2: 5 Preset Warna with crisp dual-tone pill preview
+    // Card 2: 5 Color Presets
     draw_card(rt, layout.col_preset_card, pal, 10.0);
     gfx.draw_text_tabular(
         rt,
-        "Preset Warna",
+        t.preset_sec,
         &gfx.fmt_section,
         RectF::new(x0, 182.0, 140.0, 16.0),
         pal.text_secondary,
     );
+    let preset_lbl = if cfg.color_preset == ColorPreset::Custom {
+        t.preset_custom
+    } else {
+        cfg.color_preset.label()
+    };
     gfx.draw_text_aligned(
         rt,
-        cfg.color_preset.label(),
+        preset_lbl,
         &gfx.fmt_caption,
         RectF::new(x1 - 140.0, 182.0, 140.0, 16.0),
         pal.download.to_d2d(0.92),
@@ -306,18 +314,18 @@ fn paint_color_subtab(
         );
     }
 
-    // Card 3: Warna Manual (Unduh & Unggah)
+    // Card 3: Custom Colors (Download & Upload)
     draw_card(rt, layout.col_manual_card, pal, 10.0);
     gfx.draw_text_tabular(
         rt,
-        "Warna Manual",
+        t.manual_color_sec,
         &gfx.fmt_section,
         RectF::new(x0, 294.0, 120.0, 16.0),
         pal.text_secondary,
     );
     gfx.draw_text_aligned(
         rt,
-        "Klik kotak warna atau geser spektrum",
+        t.manual_color_hint,
         &gfx.fmt_caption,
         RectF::new(x1 - 210.0, 294.0, 210.0, 16.0),
         pal.text_muted,
@@ -329,7 +337,7 @@ fn paint_color_subtab(
         gfx,
         layout.manual_dl_swatch,
         layout.manual_dl_hue,
-        "Unduh",
+        t.download,
         pal.download,
         hovered == Some(HitAction::PickManualDownload),
         pal,
@@ -340,7 +348,7 @@ fn paint_color_subtab(
         gfx,
         layout.manual_ul_swatch,
         layout.manual_ul_hue,
-        "Unggah",
+        t.upload,
         pal.upload,
         hovered == Some(HitAction::PickManualUpload),
         pal,

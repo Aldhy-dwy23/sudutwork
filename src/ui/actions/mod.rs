@@ -9,16 +9,18 @@ use windows::Win32::UI::Controls::Dialogs::{
 use windows::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
 
 use crate::config::{DockPosition, TaskbarDisplayMode, ThemeMode, UnitMode, set_autostart};
+use crate::i18n::Language;
 use crate::theme::Rgb;
 use crate::ui::layout::FlyoutTab;
 use crate::ui::state::{
     APP, HueDrag, configure_flyout_dwm, current_palette, effective_is_dark,
 };
 use crate::ui::tray::{
-    CMD_DISP_BOTH, CMD_DISP_DOWNLOAD, CMD_DISP_GRAPH, CMD_DISP_SPEED, CMD_EXIT, CMD_OPEN_HISTORY,
-    CMD_OPEN_MONITOR, CMD_OPEN_SETTINGS, CMD_POS_FLOAT, CMD_POS_LEFT, CMD_POS_RIGHT,
-    CMD_THEME_AUTO, CMD_THEME_DARK, CMD_THEME_LIGHT, CMD_TOGGLE_AUTOSTART, CMD_TOGGLE_ROW_ORDER,
-    CMD_TOGGLE_WIDGET, CMD_UNIT_AUTOBITS, CMD_UNIT_AUTOBYTES, CMD_UNIT_MB,
+    CMD_DISP_BOTH, CMD_DISP_DOWNLOAD, CMD_DISP_GRAPH, CMD_DISP_SPEED, CMD_EXIT, CMD_LANG_EN,
+    CMD_LANG_ID, CMD_OPEN_HISTORY, CMD_OPEN_MONITOR, CMD_OPEN_SETTINGS, CMD_POS_FLOAT,
+    CMD_POS_LEFT, CMD_POS_RIGHT, CMD_THEME_AUTO, CMD_THEME_DARK, CMD_THEME_LIGHT,
+    CMD_TOGGLE_AUTOSTART, CMD_TOGGLE_ROW_ORDER, CMD_TOGGLE_WIDGET, CMD_UNIT_AUTOBITS,
+    CMD_UNIT_AUTOBYTES, CMD_UNIT_MB,
 };
 use crate::ui::window_ops::{
     invalidate_flyout, open_flyout, render_bar_now, request_quit, sync_bar_position_and_render,
@@ -195,6 +197,14 @@ pub fn handle_command(cmd_id: u16) {
                 ui.cfg.theme_mode = ThemeMode::Light;
                 let _ = ui.cfg.save();
                 dwm_theme_update = Some((ui.flyout_hwnd, false));
+            }
+            CMD_LANG_ID => {
+                ui.cfg.language = Language::Indonesian;
+                let _ = ui.cfg.save();
+            }
+            CMD_LANG_EN => {
+                ui.cfg.language = Language::English;
+                let _ = ui.cfg.save();
             }
             CMD_POS_LEFT => {
                 ui.cfg.position = DockPosition::TaskbarLeft;

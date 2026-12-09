@@ -2,6 +2,28 @@
 
 All notable changes to **SudutWork** by **RareCeh.Dev** are documented in this file.
 
+## [0.3.9] - 2026-12-09
+
+Bilingual localization release (**English & Indonesian**).
+
+### Added
+
+- **Full Bilingual UI (`src/i18n.rs`)**: Added instant switching between **English** and **Indonesian** inside **Settings → System (`Language / Bahasa`)** as well as the system tray context menu across all tabs, labels, tooltips, and status messages.
+- **Smart Default Language Detection**: Automatically selects Indonesian on Indonesian Windows installations (`LANGID 0x0421`) and English everywhere else on first launch.
+
+---
+
+## [0.3.8] - 2026-12-09
+
+Per-app color clarity and instant taskbar click responsiveness release.
+
+### Fixed
+
+- **Instant Taskbar Clicks (`0 ms` lag)**: Filled docked taskbar widgets with an imperceptible hit-test surface (`alpha = 8/255`) so Windows never treats empty padding around text as click-through, and wired `WM_LBUTTONDOWN` to toggle the floating window immediately without waiting for the hover pill or mouse-up.
+- **Restored Per-App Download/Upload Colors**: Fixed the **History** tab dimming apps below `1 KB/s` to grey — Download and Upload rates now stay color-coded to your chosen palette at all speeds.
+
+---
+
 ## [0.3.7] - 2026-12-09
 
 Portable cross-PC compatibility release: removes all third-party toolchain DLL dependencies and adapts defaults for Windows 10 and OneDrive-backed Desktops.

@@ -7,6 +7,7 @@ use windows::Win32::Graphics::DirectWrite::{
 use crate::config::AppConfig;
 use crate::connections::AppConnSummary;
 use crate::format::{format_speed_compact, format_total_bytes};
+use crate::i18n::tr;
 use crate::metrics::NetworkSnapshot;
 use crate::render::context::GraphicsContext;
 use crate::render::primitives::{draw_card, draw_pill_button};
@@ -29,13 +30,14 @@ pub fn paint_history_tab(
     mouse_y: f32,
 ) {
     let usage = &snap.usage;
+    let t = tr(cfg.language);
 
     // 1. Today & This Month Summary Cards
     draw_usage_card(
         rt,
         gfx,
         layout.hist_today_card,
-        "Hari Ini",
+        t.today,
         usage.today.rx_bytes,
         usage.today.tx_bytes,
         pal,
@@ -44,7 +46,7 @@ pub fn paint_history_tab(
         rt,
         gfx,
         layout.hist_month_card,
-        "Bulan Ini",
+        t.this_month,
         usage.month.rx_bytes,
         usage.month.tx_bytes,
         pal,
@@ -54,7 +56,7 @@ pub fn paint_history_tab(
     draw_card(rt, layout.hist_chart_card, pal, 10.0);
     gfx.draw_text_tabular(
         rt,
-        "Pemakaian 7 Hari Terakhir",
+        t.usage_7d,
         &gfx.fmt_caption,
         RectF::new(
             layout.hist_chart_card.x + 12.0,
@@ -162,7 +164,7 @@ pub fn paint_history_tab(
 
         if let Some(d) = day.date {
             let lbl = if i == 6 {
-                "Hari ini".to_string()
+                t.today.to_string()
             } else {
                 d.short_label()
             };
@@ -207,9 +209,9 @@ pub fn paint_history_tab(
     // 3. Per-App Live Traffic (ETW) or Active TCP & UDP Connections (Portable Fallback)
     draw_card(rt, layout.hist_apps_card, pal, 10.0);
     let apps_title = if etw_live {
-        "Kecepatan Per Aplikasi (Live)"
+        t.apps_live_title
     } else {
-        "Aplikasi Aktif (TCP & UDP)"
+        t.apps_conn_title
     };
     gfx.draw_text_tabular(
         rt,
@@ -225,7 +227,11 @@ pub fn paint_history_tab(
     );
     gfx.draw_text_aligned(
         rt,
-        if etw_live { "Live · 1 dtk" } else { "Auto · 2 dtk" },
+        if etw_live {
+            t.apps_live_badge
+        } else {
+            t.apps_conn_badge
+        },
         &gfx.fmt_caption,
         RectF::new(
             layout.hist_apps_card.right() - 104.0,
@@ -240,7 +246,7 @@ pub fn paint_history_tab(
     if active_apps.is_empty() {
         gfx.draw_text_aligned(
             rt,
-            "Tidak ada aktivitas jaringan aplikasi terdeteksi",
+            t.apps_empty,
             &gfx.fmt_caption,
             RectF::new(
                 layout.hist_apps_card.x + 12.0,
@@ -272,6 +278,16 @@ pub fn paint_history_tab(
                 let ul_f = format_speed_compact(ul, cfg.unit_mode);
                 let dl_txt = format!("↓ {} {}", dl_f.value, dl_f.unit);
                 let ul_txt = format!("↑ {} {}", ul_f.value, ul_f.unit);
+                let dl_col = if dl > 0.0 {
+                    pal.download.to_d2d(0.98)
+                } else {
+                    pal.download.to_d2d(0.72)
+                };
+                let ul_col = if ul > 0.0 {
+                    pal.upload.to_d2d(0.98)
+                } else {
+                    pal.upload.to_d2d(0.72)
+                };
                 gfx.draw_text_aligned(
                     rt,
                     &dl_txt,
@@ -282,11 +298,7 @@ pub fn paint_history_tab(
                         76.0,
                         18.0,
                     ),
-                    if dl >= 1024.0 {
-                        pal.download.to_d2d(0.98)
-                    } else {
-                        pal.text_muted
-                    },
+                    dl_col,
                     DWRITE_TEXT_ALIGNMENT_TRAILING,
                 );
                 gfx.draw_text_aligned(
@@ -299,11 +311,7 @@ pub fn paint_history_tab(
                         72.0,
                         18.0,
                     ),
-                    if ul >= 1024.0 {
-                        pal.upload.to_d2d(0.98)
-                    } else {
-                        pal.text_muted
-                    },
+                    ul_col,
                     DWRITE_TEXT_ALIGNMENT_TRAILING,
                 );
             } else {
@@ -340,9 +348,9 @@ pub fn paint_history_tab(
 
     // 4. Bottom Export CSV, Windows Resource Monitor & Refresh Buttons
     let export_lbl = if export_feedback.is_some() {
-        "Tersimpan ✓"
+        t.saved_short
     } else {
-        "Ekspor CSV"
+        t.export_csv
     };
     draw_pill_button(
         rt,
@@ -368,7 +376,7 @@ pub fn paint_history_tab(
         rt,
         gfx,
         layout.hist_refresh_btn,
-        "Segarkan",
+        t.refresh,
         false,
         hovered == Some(HitAction::RefreshApps),
         pal,

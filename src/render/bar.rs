@@ -214,7 +214,17 @@ impl LayeredBarRenderer {
         let logical_w = w_px as f32 / s;
         let logical_h = h_px as f32 / s;
 
-        self.canvas.clear();
+        // Use an imperceptible alpha=8 surface on docked taskbar widgets so Windows routes mouse
+        // hover & fast clicks anywhere inside the widget bounds immediately (never click-through),
+        // even at minimum 20% opacity and before the hover pill paints.
+        let hit_fill = if cfg.position == DockPosition::Floating {
+            0
+        } else if pal.is_dark {
+            0x0801_0101 // alpha=8, R=1, G=1, B=1 (~0.3/255 change on dark taskbar)
+        } else {
+            0x0807_0708 // alpha=8, R=7, G=7, B=8 (~0.4/255 change on light taskbar)
+        };
+        self.canvas.clear_with(hit_fill);
 
         // 1. Background pill (transparent at rest on taskbar; Fluent rounded pill on hover/float)
         if cfg.position == DockPosition::Floating {

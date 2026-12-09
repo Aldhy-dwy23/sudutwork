@@ -13,6 +13,7 @@ use windows::Win32::System::Threading::{
 use windows::core::{PCWSTR, PWSTR, w};
 
 use crate::error::Result;
+use crate::i18n::Language;
 use crate::ping::parse_ipv4_nbo;
 use crate::storage::{safe_read_to_string, safe_write_file};
 use crate::theme::{ColorPreset, Rgb};
@@ -67,11 +68,12 @@ impl DockPosition {
         DockPosition::Floating,
     ];
 
-    pub const fn label(self) -> &'static str {
+    pub fn tr_label(self, lang: Language) -> &'static str {
+        let s = crate::i18n::tr(lang);
         match self {
-            DockPosition::TaskbarLeft => "Kiri",
-            DockPosition::TaskbarRight => "Kanan",
-            DockPosition::Floating => "Bebas",
+            DockPosition::TaskbarLeft => s.pos_left,
+            DockPosition::TaskbarRight => s.pos_right,
+            DockPosition::Floating => s.pos_float,
         }
     }
 
@@ -96,11 +98,12 @@ pub enum ThemeMode {
 impl ThemeMode {
     pub const ALL: [ThemeMode; 3] = [ThemeMode::Auto, ThemeMode::Dark, ThemeMode::Light];
 
-    pub const fn label(self) -> &'static str {
+    pub fn tr_label(self, lang: Language) -> &'static str {
+        let s = crate::i18n::tr(lang);
         match self {
-            ThemeMode::Auto => "Auto",
-            ThemeMode::Dark => "Gelap",
-            ThemeMode::Light => "Terang",
+            ThemeMode::Auto => s.theme_auto,
+            ThemeMode::Dark => s.theme_dark,
+            ThemeMode::Light => s.theme_light,
         }
     }
 }
@@ -156,12 +159,13 @@ impl TaskbarDisplayMode {
         TaskbarDisplayMode::DownloadOnly,
     ];
 
-    pub const fn label(self) -> &'static str {
+    pub fn tr_label(self, lang: Language) -> &'static str {
+        let s = crate::i18n::tr(lang);
         match self {
-            TaskbarDisplayMode::Both => "Lengkap",
-            TaskbarDisplayMode::SpeedOnly => "Angka",
-            TaskbarDisplayMode::GraphOnly => "Grafik",
-            TaskbarDisplayMode::DownloadOnly => "Unduh",
+            TaskbarDisplayMode::Both => s.disp_both,
+            TaskbarDisplayMode::SpeedOnly => s.disp_speed,
+            TaskbarDisplayMode::GraphOnly => s.disp_graph,
+            TaskbarDisplayMode::DownloadOnly => s.disp_down,
         }
     }
 
@@ -194,6 +198,7 @@ pub enum AdapterSelection {
 #[serde(default)]
 pub struct AppConfig {
     pub unit_mode: UnitMode,
+    pub language: Language,
     pub theme_mode: ThemeMode,
     pub show_taskbar_widget: bool,
     pub display_mode: TaskbarDisplayMode,
@@ -220,6 +225,7 @@ impl Default for AppConfig {
     fn default() -> Self {
         Self {
             unit_mode: UnitMode::MbPerSec,
+            language: Language::English,
             theme_mode: ThemeMode::Auto,
             show_taskbar_widget: true,
             display_mode: TaskbarDisplayMode::Both,
@@ -257,11 +263,15 @@ impl AppConfig {
         if path.exists() {
             return Self::load_from(&path);
         }
-        let mut cfg = Self::default();
-        if !crate::taskbar::is_windows_11() {
-            cfg.position = DockPosition::TaskbarRight;
+        Self {
+            language: Language::detect_system_default(),
+            position: if crate::taskbar::is_windows_11() {
+                DockPosition::TaskbarLeft
+            } else {
+                DockPosition::TaskbarRight
+            },
+            ..Self::default()
         }
-        cfg
     }
 
     pub fn load_from(path: &Path) -> Self {
@@ -460,6 +470,7 @@ mod tests {
         assert_eq!(cfg.color_preset, ColorPreset::FluentCyan);
 
         cfg.unit_mode = UnitMode::AutoBits;
+        cfg.language = Language::Indonesian;
         cfg.theme_mode = ThemeMode::Light;
         cfg.display_mode = TaskbarDisplayMode::GraphOnly;
         cfg.indicator_style = IndicatorStyle::Both;
@@ -471,6 +482,7 @@ mod tests {
 
         let loaded = AppConfig::load_from(&path);
         assert_eq!(loaded.unit_mode, UnitMode::AutoBits);
+        assert_eq!(loaded.language, Language::Indonesian);
         assert_eq!(loaded.theme_mode, ThemeMode::Light);
         assert_eq!(loaded.display_mode, TaskbarDisplayMode::GraphOnly);
         assert_eq!(loaded.indicator_style, IndicatorStyle::Both);

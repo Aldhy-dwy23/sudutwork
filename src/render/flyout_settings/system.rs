@@ -1,9 +1,10 @@
 use windows::Win32::Graphics::Direct2D::ID2D1RenderTarget;
 use windows::Win32::Graphics::DirectWrite::{
-    DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_TRAILING,
+    DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_TEXT_ALIGNMENT_TRAILING,
 };
 
 use crate::config::{AppConfig, DockPosition, UnitMode};
+use crate::i18n::{Language, tr};
 use crate::render::context::GraphicsContext;
 use crate::render::fluent_controls::{
     draw_row_divider, draw_segment_item, draw_segmented_track, draw_setting_toggle_row,
@@ -23,23 +24,24 @@ pub(super) fn paint_system_subtab(
     monitor_count: usize,
     hovered: Option<HitAction>,
 ) {
+    let t = tr(cfg.language);
     let x0 = layout.sys_pos_card.x + 12.0;
     let x1 = layout.sys_pos_card.right() - 12.0;
 
-    // Card 1: Posisi Widget + Geser X + Monitor + Interval
+    // Card 1: Taskbar Position + Offset X + Monitor + Poll Interval
     draw_card(rt, layout.sys_pos_card, pal, 10.0);
     gfx.draw_text_tabular(
         rt,
-        "Posisi Taskbar",
+        t.taskbar_pos_sec,
         &gfx.fmt_section,
-        RectF::new(x0, 104.0, 140.0, 16.0),
+        RectF::new(x0, 103.0, 160.0, 16.0),
         pal.text_secondary,
     );
     gfx.draw_text_aligned(
         rt,
-        "Geser X",
+        t.offset_x,
         &gfx.fmt_caption,
-        RectF::new(x1 - 114.0, 104.0, 114.0, 16.0),
+        RectF::new(x1 - 114.0, 103.0, 114.0, 16.0),
         pal.text_secondary,
         DWRITE_TEXT_ALIGNMENT_TRAILING,
     );
@@ -50,7 +52,7 @@ pub(super) fn paint_system_subtab(
             rt,
             gfx,
             *rect,
-            pos.label(),
+            pos.tr_label(cfg.language),
             cfg.position == pos,
             hovered == Some(HitAction::SetPosition(pos)),
             pal,
@@ -93,14 +95,14 @@ pub(super) fn paint_system_subtab(
         6.0,
     );
 
-    draw_row_divider(rt, x0, x1, 165.0, pal);
+    draw_row_divider(rt, x0, x1, 161.0, pal);
 
     let mon_total = monitor_count.max(1);
     let mon_idx = cfg.monitor_index.min(mon_total - 1) + 1;
     let mon_lbl = if mon_total == 1 {
-        "Layar: Monitor 1".to_string()
+        t.monitor_single.to_string()
     } else {
-        format!("Layar: Mon {mon_idx}/{mon_total}")
+        format!("{} {mon_idx}/{mon_total}", t.monitor_multi_prefix)
     };
     draw_pill_button(
         rt,
@@ -135,13 +137,13 @@ pub(super) fn paint_system_subtab(
         5.0,
     );
 
-    // Card 2: Satuan Kecepatan
+    // Card 2: Speed Unit
     draw_card(rt, layout.sys_unit_card, pal, 10.0);
     gfx.draw_text_tabular(
         rt,
-        "Satuan Kecepatan",
+        t.speed_unit_sec,
         &gfx.fmt_section,
-        RectF::new(x0, 236.0, 200.0, 16.0),
+        RectF::new(x0, 227.0, 200.0, 16.0),
         pal.text_secondary,
     );
     draw_segmented_track(rt, layout.sys_unit_track, pal, 7.0);
@@ -158,14 +160,43 @@ pub(super) fn paint_system_subtab(
         );
     }
 
-    // Card 3: Native Windows 11 Toggle Switch Rows
+    // Card 3: Language Switcher (Indonesia / English)
+    draw_card(rt, layout.sys_lang_card, pal, 10.0);
+    gfx.draw_text_aligned(
+        rt,
+        t.language_title,
+        &gfx.fmt_body_med,
+        RectF::new(
+            x0,
+            layout.sys_lang_card.y,
+            162.0,
+            layout.sys_lang_card.h,
+        ),
+        pal.text_primary,
+        DWRITE_TEXT_ALIGNMENT_LEADING,
+    );
+    draw_segmented_track(rt, layout.sys_lang_track, pal, 7.0);
+    for (rect, lang) in layout.lang_btns.iter().zip(Language::ALL) {
+        draw_segment_item(
+            rt,
+            gfx,
+            *rect,
+            lang.label(),
+            cfg.language == lang,
+            hovered == Some(HitAction::SetLanguage(lang)),
+            pal,
+            5.0,
+        );
+    }
+
+    // Card 4: Native Windows 11 Toggle Switch Rows
     draw_card(rt, layout.sys_toggles_card, pal, 10.0);
     draw_setting_toggle_row(
         rt,
         gfx,
         layout.row_ping,
-        "Live Ping (1.1.1.1)",
-        "Cek latensi otomatis saat jendela terbuka",
+        t.ping_title,
+        t.ping_desc,
         cfg.ping_enabled,
         hovered == Some(HitAction::TogglePing),
         pal,
@@ -175,8 +206,8 @@ pub(super) fn paint_system_subtab(
         rt,
         gfx,
         layout.row_fullscreen,
-        "Auto-Hide Fullscreen",
-        "Sembunyikan otomatis saat game atau video penuh",
+        t.fullscreen_title,
+        t.fullscreen_desc,
         cfg.hide_on_fullscreen,
         hovered == Some(HitAction::ToggleFullscreenHide),
         pal,
@@ -186,8 +217,8 @@ pub(super) fn paint_system_subtab(
         rt,
         gfx,
         layout.row_autostart,
-        "Mulai Bersama Windows",
-        "Jalankan SudutWork otomatis saat login",
+        t.autostart_title,
+        t.autostart_desc,
         autostart,
         hovered == Some(HitAction::ToggleAutostart),
         pal,

@@ -1,4 +1,5 @@
 use crate::config::{DockPosition, IndicatorStyle, TaskbarDisplayMode, ThemeMode, UnitMode};
+use crate::i18n::Language;
 use crate::theme::ColorPreset;
 
 use super::{FlyoutLayout, FlyoutTab, HitAction, RectF, SettingsSubTab};
@@ -156,6 +157,11 @@ impl FlyoutLayout {
                         for (rect, mode) in self.unit_btns.iter().zip(UnitMode::ALL) {
                             if rect.contains(x, y) {
                                 return Some(HitAction::SetUnit(mode));
+                            }
+                        }
+                        for (rect, lang) in self.lang_btns.iter().zip(Language::ALL) {
+                            if rect.contains(x, y) {
+                                return Some(HitAction::SetLanguage(lang));
                             }
                         }
                         if self.row_ping.contains(x, y) {

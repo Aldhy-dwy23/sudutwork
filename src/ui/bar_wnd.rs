@@ -53,7 +53,7 @@ pub unsafe extern "system" fn bar_wndproc(
                 && let Some(ui) = opt.as_mut()
                 && let Some(tray) = ui.tray.as_mut()
             {
-                tray.add();
+                tray.add(ui.cfg.language);
             }
         });
         sync_bar_position_and_render();
@@ -213,6 +213,9 @@ pub unsafe extern "system" fn bar_wndproc(
                 unsafe {
                     SetCapture(hwnd);
                 }
+            } else {
+                // Docked taskbar widget has no drag; respond instantaneously on mouse-down.
+                toggle_flyout();
             }
             LRESULT(0)
         }
@@ -236,9 +239,9 @@ pub unsafe extern "system" fn bar_wndproc(
                 unsafe {
                     let _ = ReleaseCapture();
                 }
-            }
-            if !was_drag_moved {
-                toggle_flyout();
+                if !was_drag_moved {
+                    toggle_flyout();
+                }
             }
             LRESULT(0)
         }

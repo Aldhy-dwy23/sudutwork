@@ -4,6 +4,7 @@ use std::path::Path;
 
 use crate::config::{AppConfig, IndicatorStyle, TaskbarDisplayMode, ThemeMode};
 use crate::connections::AppConnSummary;
+use crate::i18n::Language;
 use crate::metrics::{AdapterInfo, HISTORY_LEN, NetworkSnapshot, SpeedSample};
 use crate::render::{FlyoutRenderer, GraphicsContext, LayeredBarRenderer, bar_logical_size};
 use crate::storage::{DailyTotals, DateKey, DayBar, UsageSummary};
@@ -150,7 +151,10 @@ fn render_readme_screenshots() {
     let layout = FlyoutLayout::build();
     let snap = sample_snapshot();
     let apps = sample_apps();
-    let mut cfg = AppConfig::default();
+    let mut cfg = AppConfig {
+        language: Language::English,
+        ..AppConfig::default()
+    };
     let mut flyout = FlyoutRenderer::new();
 
     let dpi = 192u32; // Crisp 2x HiDPI
@@ -273,6 +277,7 @@ fn render_readme_screenshots() {
     ];
     for (fname, dark, mode, style, preset) in bar_cases {
         let bcfg = AppConfig {
+            language: Language::English,
             display_mode: mode,
             indicator_style: style,
             color_preset: preset,
@@ -292,4 +297,23 @@ fn render_readme_screenshots() {
             save_bmp_rgba(&out_dir.join(fname), px, bw, bh);
         }
     }
+}
+
+#[test]
+fn docked_widget_has_nonzero_alpha_hitbox_at_rest() {
+    let mut bar = LayeredBarRenderer::new();
+    let cfg = AppConfig::default();
+    let snap = NetworkSnapshot::default();
+    let pal = ResolvedPalette::build(
+        true,
+        ColorPreset::FluentCyan,
+        cfg.custom_download_rgb(),
+        cfg.custom_upload_rgb(),
+    );
+    assert!(bar.render_frame(&snap, &cfg, &pal, false, 0, 0, 166, 48, 96));
+    let px = bar.bgra_pixels().expect("dib pixels");
+    assert!(
+        px.iter().all(|p| ((p >> 24) & 0xFF) >= 8),
+        "every pixel inside docked taskbar widget must have alpha >= 8 for instant hit-testing"
+    );
 }

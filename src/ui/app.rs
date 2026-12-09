@@ -130,7 +130,7 @@ pub fn run(open_window_on_start: bool) -> Result<()> {
     };
 
     net.set_notify_hwnds(bar_hwnd, flyout_hwnd);
-    let tray = TrayIcon::new(bar_hwnd);
+    let tray = TrayIcon::new(bar_hwnd, cfg.language);
 
     let initial_dpi = {
         // SAFETY: Querying initial DPI of the created window.

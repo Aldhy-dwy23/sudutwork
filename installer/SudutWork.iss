@@ -2,7 +2,7 @@
 ; Build locally: powershell -ExecutionPolicy Bypass -File scripts\release.ps1
 
 #define MyAppName "SudutWork"
-#define MyAppVersion "0.3.7"
+#define MyAppVersion "0.3.9"
 #define MyAppPublisher "RareCeh.Dev"
 #define MyAppExeName "sudutwork.exe"
 #define MyTaskName "SudutWorkAutoStart"

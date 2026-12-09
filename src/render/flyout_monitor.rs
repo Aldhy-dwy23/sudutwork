@@ -6,6 +6,7 @@ use windows::Win32::Graphics::DirectWrite::{
 
 use crate::config::{AdapterSelection, AppConfig};
 use crate::format::{format_scale_label, format_speed_detailed, format_total_bytes};
+use crate::i18n::tr;
 use crate::metrics::{HISTORY_LEN, NetworkSnapshot};
 use crate::render::context::GraphicsContext;
 use crate::render::primitives::{draw_card, draw_hero_card, draw_pill_button, draw_surface_pill};
@@ -24,10 +25,11 @@ pub fn paint_monitor_tab(
     mouse_x: f32,
     mouse_y: f32,
 ) {
+    let t = tr(cfg.language);
     // 1. Adapter switcher pill + Reset button
     let adapter_text = match &cfg.adapter {
         AdapterSelection::Auto => format!("Adapter: Auto ({})", snap.active_adapter_name),
-        AdapterSelection::All => "Adapter: Semua Jaringan".to_string(),
+        AdapterSelection::All => t.adapter_all.to_string(),
         AdapterSelection::Named(n) => format!("Adapter: {n}"),
     };
     draw_surface_pill(
@@ -69,7 +71,7 @@ pub fn paint_monitor_tab(
         rt,
         gfx,
         layout.reset_btn,
-        "Reset",
+        t.reset,
         false,
         hovered == Some(HitAction::ResetSession),
         pal,
@@ -86,11 +88,11 @@ pub fn paint_monitor_tab(
         rt,
         gfx,
         layout.card_download,
-        "Unduh",
+        t.download,
         false,
         &dl_det.value,
         dl_det.unit,
-        &format!("Puncak {}", dl_peak.combined()),
+        &format!("{} {}", t.peak_prefix, dl_peak.combined()),
         pal.download,
         pal,
     );
@@ -98,11 +100,11 @@ pub fn paint_monitor_tab(
         rt,
         gfx,
         layout.card_upload,
-        "Unggah",
+        t.upload,
         true,
         &ul_det.value,
         ul_det.unit,
-        &format!("Puncak {}", ul_peak.combined()),
+        &format!("{} {}", t.peak_prefix, ul_peak.combined()),
         pal.upload,
         pal,
     );
@@ -111,7 +113,7 @@ pub fn paint_monitor_tab(
     draw_card(rt, layout.graph_card, pal, 10.0);
     gfx.draw_text_tabular(
         rt,
-        "Aktivitas 60 detik",
+        t.activity_60s,
         &gfx.fmt_caption,
         RectF::new(
             layout.graph_card.x + 12.0,
@@ -215,7 +217,7 @@ pub fn paint_monitor_tab(
         let hover_dl = format_speed_detailed(sample.download_bps, cfg.unit_mode).combined();
         let hover_ul = format_speed_detailed(sample.upload_bps, cfg.unit_mode).combined();
         let secs_ago = HISTORY_LEN - 1 - idx;
-        let tip = format!("-{secs_ago}d · ↓ {hover_dl} · ↑ {hover_ul}");
+        let tip = format!("-{secs_ago}{} · ↓ {hover_dl} · ↑ {hover_ul}", t.sec_unit_short);
         gfx.draw_text_aligned(
             rt,
             &tip,
@@ -232,7 +234,7 @@ pub fn paint_monitor_tab(
     } else {
         gfx.draw_text_tabular(
             rt,
-            "60d lalu",
+            t.ago_60s,
             &gfx.fmt_caption,
             RectF::new(
                 layout.graph_card.x + 12.0,
@@ -244,7 +246,7 @@ pub fn paint_monitor_tab(
         );
         gfx.draw_text_aligned(
             rt,
-            "Sekarang",
+            t.now,
             &gfx.fmt_caption,
             RectF::new(
                 layout.graph_card.right() - 82.0,
@@ -265,7 +267,7 @@ pub fn paint_monitor_tab(
 
     gfx.draw_text_tabular(
         rt,
-        "Sesi",
+        t.session,
         &gfx.fmt_caption,
         RectF::new(layout.session_strip.x + 12.0, r1_y, 58.0, half_h),
         pal.text_muted,
@@ -293,7 +295,7 @@ pub fn paint_monitor_tab(
 
     gfx.draw_text_tabular(
         rt,
-        "Hari Ini",
+        t.today,
         &gfx.fmt_caption,
         RectF::new(layout.session_strip.x + 12.0, r2_y, 58.0, half_h),
         pal.text_muted,
@@ -332,7 +334,7 @@ pub fn paint_monitor_tab(
         rt,
         gfx,
         layout.quick_display,
-        cfg.display_mode.label(),
+        cfg.display_mode.tr_label(cfg.language),
         cfg.display_mode.has_graph(),
         hovered == Some(HitAction::QuickDisplayMode),
         pal,
@@ -342,7 +344,7 @@ pub fn paint_monitor_tab(
         rt,
         gfx,
         layout.quick_pos,
-        cfg.position.label(),
+        cfg.position.tr_label(cfg.language),
         false,
         hovered == Some(HitAction::QuickPosition),
         pal,
@@ -352,7 +354,7 @@ pub fn paint_monitor_tab(
         rt,
         gfx,
         layout.quick_quit,
-        "Keluar",
+        t.quit,
         false,
         hovered == Some(HitAction::QuitApp),
         pal,

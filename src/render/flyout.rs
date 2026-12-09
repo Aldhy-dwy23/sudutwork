@@ -17,6 +17,7 @@ use windows::core::Interface;
 
 use crate::config::AppConfig;
 use crate::connections::AppConnSummary;
+use crate::i18n::tr;
 use crate::metrics::NetworkSnapshot;
 use crate::ping::{PING_IDLE, PING_TIMEOUT};
 use crate::render::context::GraphicsContext;
@@ -224,13 +225,14 @@ impl FlyoutRenderer {
                 );
             }
 
-            // Header recessed segmented tabs (Monitor | Riwayat | Setting) + borderless close
+            // Header recessed segmented tabs (Monitor | Riwayat/History | Setting/Settings)
+            let t = tr(cfg.language);
             draw_segmented_track(&rt, layout.header_tabs_track, pal, 7.0);
             draw_segment_item(
                 &rt,
                 gfx,
                 layout.tab_monitor,
-                "Monitor",
+                t.tab_monitor,
                 tab == FlyoutTab::Monitor,
                 hovered == Some(HitAction::TabMonitor),
                 pal,
@@ -240,7 +242,7 @@ impl FlyoutRenderer {
                 &rt,
                 gfx,
                 layout.tab_history,
-                "Riwayat",
+                t.tab_history,
                 tab == FlyoutTab::History,
                 hovered == Some(HitAction::TabHistory),
                 pal,
@@ -250,7 +252,7 @@ impl FlyoutRenderer {
                 &rt,
                 gfx,
                 layout.tab_settings,
-                "Setting",
+                t.tab_settings,
                 tab == FlyoutTab::Settings,
                 hovered == Some(HitAction::TabSettings),
                 pal,

@@ -13,6 +13,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::PCWSTR;
 
 use crate::config::{AppConfig, DockPosition, TaskbarDisplayMode, ThemeMode, UnitMode};
+use crate::i18n::{Language, tr};
 
 pub const WM_APP_TRAY: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 2;
 
@@ -31,6 +32,8 @@ pub const CMD_TOGGLE_ROW_ORDER: u16 = 1024;
 pub const CMD_THEME_AUTO: u16 = 1025;
 pub const CMD_THEME_DARK: u16 = 1026;
 pub const CMD_THEME_LIGHT: u16 = 1027;
+pub const CMD_LANG_ID: u16 = 1028;
+pub const CMD_LANG_EN: u16 = 1029;
 pub const CMD_POS_LEFT: u16 = 1030;
 pub const CMD_POS_RIGHT: u16 = 1031;
 pub const CMD_POS_FLOAT: u16 = 1032;
@@ -45,7 +48,7 @@ pub struct TrayIcon {
 }
 
 impl TrayIcon {
-    pub fn new(hwnd: HWND) -> Self {
+    pub fn new(hwnd: HWND, lang: Language) -> Self {
         let icon = create_app_icon();
         let mut s = Self {
             hwnd,
@@ -53,12 +56,12 @@ impl TrayIcon {
             added: false,
             last_tip: String::new(),
         };
-        s.add();
+        s.add(lang);
         s
     }
 
-    pub fn add(&mut self) {
-        let nid = self.build_nid("SudutWork — Monitor Jaringan");
+    pub fn add(&mut self, lang: Language) {
+        let nid = self.build_nid(tr(lang).tray_tip_init);
         // SAFETY: Standard Win32 Shell_NotifyIconW call on the UI thread.
         unsafe {
             self.added = Shell_NotifyIconW(NIM_ADD, &nid).as_bool();
@@ -130,88 +133,97 @@ pub fn show_context_menu(hwnd: HWND, cfg: &AppConfig, autostart: bool) {
             return;
         };
 
+        let t = tr(cfg.language);
         let add_item = |id: u16, text: &str, checked: bool| {
             let w = wide_str(text);
             let flags = MF_STRING | if checked { MF_CHECKED } else { MF_UNCHECKED };
             let _ = AppendMenuW(menu, flags, id as usize, PCWSTR(w.as_ptr()));
         };
 
-        add_item(CMD_OPEN_MONITOR, "Buka Monitor", false);
-        add_item(CMD_OPEN_HISTORY, "Riwayat Pemakaian & Aplikasi...", false);
-        add_item(CMD_OPEN_SETTINGS, "Setting SudutWork...", false);
+        add_item(CMD_OPEN_MONITOR, t.tray_open_monitor, false);
+        add_item(CMD_OPEN_HISTORY, t.tray_open_history, false);
+        add_item(CMD_OPEN_SETTINGS, t.tray_open_settings, false);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        add_item(CMD_UNIT_MB, "Satuan: MB/s", cfg.unit_mode == UnitMode::MbPerSec);
+        add_item(CMD_UNIT_MB, t.tray_unit_mb, cfg.unit_mode == UnitMode::MbPerSec);
         add_item(
             CMD_UNIT_AUTOBYTES,
-            "Satuan: Auto B/s (KB/MB)",
+            t.tray_unit_autobytes,
             cfg.unit_mode == UnitMode::AutoBytes,
         );
         add_item(
             CMD_UNIT_AUTOBITS,
-            "Satuan: Mbps (Bit/s)",
+            t.tray_unit_autobits,
             cfg.unit_mode == UnitMode::AutoBits,
         );
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
         add_item(
             CMD_TOGGLE_WIDGET,
-            "Tampilkan Widget di Taskbar",
+            t.tray_toggle_widget,
             cfg.show_taskbar_widget,
         );
         add_item(
             CMD_DISP_BOTH,
-            "Tampilan: Lengkap (Angka + Grafik)",
+            t.tray_disp_both,
             cfg.display_mode == TaskbarDisplayMode::Both,
         );
         add_item(
             CMD_DISP_SPEED,
-            "Tampilan: Angka Kecepatan Saja",
+            t.tray_disp_speed,
             cfg.display_mode == TaskbarDisplayMode::SpeedOnly,
         );
         add_item(
             CMD_DISP_GRAPH,
-            "Tampilan: Grafik Saja",
+            t.tray_disp_graph,
             cfg.display_mode == TaskbarDisplayMode::GraphOnly,
         );
         add_item(
             CMD_DISP_DOWNLOAD,
-            "Tampilan: Unduh Saja (1 Baris)",
+            t.tray_disp_down,
             cfg.display_mode == TaskbarDisplayMode::DownloadOnly,
         );
-        add_item(
-            CMD_TOGGLE_ROW_ORDER,
-            "Letak: Unduh di Atas (▼ atas)",
-            cfg.download_on_top,
-        );
+        add_item(CMD_TOGGLE_ROW_ORDER, t.tray_row_dl_top, cfg.download_on_top);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        add_item(CMD_THEME_AUTO, "Tema: Ikuti Windows (Auto)", cfg.theme_mode == ThemeMode::Auto);
-        add_item(CMD_THEME_DARK, "Tema: Gelap", cfg.theme_mode == ThemeMode::Dark);
-        add_item(CMD_THEME_LIGHT, "Tema: Terang", cfg.theme_mode == ThemeMode::Light);
+        add_item(CMD_THEME_AUTO, t.tray_theme_auto, cfg.theme_mode == ThemeMode::Auto);
+        add_item(CMD_THEME_DARK, t.tray_theme_dark, cfg.theme_mode == ThemeMode::Dark);
+        add_item(CMD_THEME_LIGHT, t.tray_theme_light, cfg.theme_mode == ThemeMode::Light);
+        let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
+
+        add_item(
+            CMD_LANG_ID,
+            "Bahasa: Indonesia",
+            cfg.language == Language::Indonesian,
+        );
+        add_item(
+            CMD_LANG_EN,
+            "Language: English",
+            cfg.language == Language::English,
+        );
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
         add_item(
             CMD_POS_LEFT,
-            "Posisi: Kiri Taskbar",
+            t.tray_pos_left,
             cfg.position == DockPosition::TaskbarLeft,
         );
         add_item(
             CMD_POS_RIGHT,
-            "Posisi: Kanan Taskbar",
+            t.tray_pos_right,
             cfg.position == DockPosition::TaskbarRight,
         );
         add_item(
             CMD_POS_FLOAT,
-            "Posisi: Mengambang (Bebas)",
+            t.tray_pos_float,
             cfg.position == DockPosition::Floating,
         );
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        add_item(CMD_TOGGLE_AUTOSTART, "Mulai Bersama Windows", autostart);
+        add_item(CMD_TOGGLE_AUTOSTART, t.autostart_title, autostart);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
 
-        add_item(CMD_EXIT, "Keluar SudutWork", false);
+        add_item(CMD_EXIT, t.tray_exit, false);
 
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);

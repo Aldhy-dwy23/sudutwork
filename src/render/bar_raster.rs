@@ -156,13 +156,14 @@ impl PixelCanvas {
         self.font_dpi = dpi;
     }
 
-    pub fn clear(&mut self) {
+    pub fn clear_with(&mut self, fill_bgra: u32) {
         if self.bits.is_null() {
             return;
         }
         // SAFETY: `bits` points to `width * height` valid `u32` pixels.
         unsafe {
-            std::slice::from_raw_parts_mut(self.bits, (self.width * self.height) as usize).fill(0);
+            std::slice::from_raw_parts_mut(self.bits, (self.width * self.height) as usize)
+                .fill(fill_bgra);
         }
     }
 
