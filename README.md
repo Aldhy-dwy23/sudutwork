@@ -1,4 +1,4 @@
-﻿# SudutWork
+# SudutWork
 
 <p align="center">
   <img src="docs/images/logo.png" alt="SudutWork logo" width="144">
@@ -28,12 +28,12 @@
 </p>
 
 <p align="center">
-  <a href="#download">Download</a> Â·
-  <a href="#why-sudutwork">Why SudutWork</a> Â·
-  <a href="#what-it-does">Features</a> Â·
-  <a href="#security--privacy">Security</a> Â·
-  <a href="CHANGELOG.md">Changelog</a> Â·
-  <a href="#build-from-source">Build from Source</a>
+  <a href="#download">Download</a> ·
+  <a href="#why-sudutwork">Why SudutWork</a> ·
+  <a href="#what-it-does">Features</a> ·
+  <a href="#security--privacy">Security</a> ·
+  <a href="#contributors">Contributors</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <table align="center">
@@ -49,15 +49,15 @@
 
 ## Why SudutWork?
 
-Modern Windows 11 removed native third-party taskbar DeskBands, forcing most traffic monitors either into bulky floating boxes or heavy web-based overlays. **SudutWork** uses a hardware-composited `UpdateLayeredWindow` ClearType/GDI taskbar overlay paired with an on-demand Direct2D Windows 11 Fluent control panel â€” matching classic tools like NetWorx in footprint while adding modern theming, per-app live bandwidth inspection, and full Windows 11 & Windows 10 layout controls.
+Modern Windows 11 removed native third-party taskbar DeskBands, forcing most traffic monitors either into bulky floating boxes or heavy web-based overlays. **SudutWork** uses a hardware-composited `UpdateLayeredWindow` ClearType/GDI taskbar overlay paired with an on-demand Direct2D Windows 11 Fluent control panel — matching classic tools like NetWorx in footprint while adding modern theming, per-app live bandwidth inspection, and full Windows 11 & Windows 10 layout controls.
 
 | Feature | **SudutWork** | Classic DeskBand Monitors | Windows Task Manager |
 | :--- | :---: | :---: | :---: |
 | **Native Windows 11 & Windows 10 Taskbar** | **Yes** (left, right, or free dock) | Legacy DeskBand / workaround | Separate full window |
-| **Memory Footprint (Working Set)** | **~1.7 â€“ 4.5 MB** | ~4 MB | ~35+ MB |
+| **Memory Footprint (Working Set)** | **~1.7 – 4.5 MB** | ~4 MB | ~35+ MB |
 | **Background Services / Drivers** | **0** (single process) | Often installs service | OS built-in |
 | **Per-App Live Download / Upload Speed** | **Yes** (on-demand ETW) | Partial / separate tool | Yes (inside heavy UI) |
-| **Themes, Custom Colors & Opacity** | **Dark / Light / Auto + 5 presets + Hue + 20â€“100%** | Basic colors | Static |
+| **Themes, Custom Colors & Opacity** | **Dark / Light / Auto + 5 presets + Hue + 20–100%** | Basic colors | Static |
 | **7-Day History + Desktop CSV Export** | **Yes** (`usage_daily.tsv`) | Yes | Last 60s only |
 | **Open Source** | **Yes (MIT)** | Proprietary / Paid | No |
 
@@ -88,11 +88,11 @@ Pick the package that fits your workflow on the [Releases page](https://github.c
 
 ### Taskbar Speed Widget
 - **4 Display Modes**: `Lengkap` (speeds + realtime sparkline graph), `Angka` (speed readout only), `Grafik` (graph only), or `Unduh` (download speed only).
-- **5 Indicator Styles**: `â–² â–¼`, bold `U: D:`, bold `â–²U: â–¼D:`, `â†‘ â†“`, or minimalist dots `â— â—`.
+- **5 Indicator Styles**: `▲ ▼`, bold `U: D:`, bold `▲U: ▼D:`, `↑ ↓`, or minimalist dots `● ●`.
 - **Flexible Positioning**: Dock left (`Kiri`), dock right next to the system tray (`Kanan`), fine-tune `Geser X`, swap Download/Upload row order, choose target monitor, or drag freely (`Bebas`) anywhere on screen.
-- **Discreet Focus Mode**: Smooth taskbar opacity/brightness slider (`20%` â€“ `100%`) plus optional `Auto-Hide` when another app goes fullscreen.
+- **Discreet Focus Mode**: Smooth taskbar opacity/brightness slider (`20%` – `100%`) plus optional `Auto-Hide` when another app goes fullscreen.
 
-### Fluent Control Panel (`Monitor` Â· `Riwayat` Â· `Setting`)
+### Fluent Control Panel (`Monitor` · `Riwayat` · `Setting`)
 - **Monitor Tab**: Realtime Download & Upload hero numbers (`MB/s` default, `Auto B/s`, or `Mbps`), live scrolling dual-series chart, active adapter info, and on-demand live ICMP ping (`1.1.1.1`).
 - **Riwayat Tab**: Today's and monthly totals, 7-day bar summary, 1-click Desktop CSV export (OneDrive Desktop supported), and **Aplikasi Aktif** showing live per-process Download/Upload speed via Windows Kernel Network ETW.
 - **Setting Tab**: Clean Windows 11 Fluent 3-subpage controls (`Tampilan` | `Warna` | `Sistem`) with 5 curated color presets + live custom Hue spectrum & Win32 color picker.
@@ -107,6 +107,29 @@ SudutWork is engineered to do one job without exposing your machine:
 - Uses reparse-point-aware file I/O (`FILE_FLAG_OPEN_REPARSE_POINT`) to resist NTFS symlink/junction attacks, and resolves `%SystemRoot%\System32` binaries explicitly.
 
 Read the full security breakdown and hash verification steps in [SECURITY.md](SECURITY.md).
+
+---
+
+## Contributors
+
+<table>
+  <tr>
+    <td align="center" width="280">
+      <a href="https://github.com/Aldhy-dwy23">
+        <img src="https://avatars.githubusercontent.com/u/112638460?v=4&s=128" width="76" height="76" alt="Aldhy-dwy23"><br>
+        <b>@Aldhy-dwy23</b>
+      </a><br>
+      <sub><b>RareCeh.Dev</b> · <b>60%</b></sub><br>
+      <sub>Project Creator, Product Direction, UI/UX Specs, Benchmarking &amp; Verification</sub>
+    </td>
+    <td align="center" width="280">
+      <img src="docs/images/gemini.svg" width="76" height="76" alt="Google Gemini"><br>
+      <b>Google Gemini</b><br>
+      <sub><b>Antigravity AI</b> · <b>40%</b></sub><br>
+      <sub>Rust/Win32 Architecture, Implementation, Packaging &amp; Security Hardening</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -129,5 +152,5 @@ powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1
 ---
 
 <p align="center">
-  Made with care by <b>RareCeh.Dev</b> Â· Licensed under <a href="LICENSE">MIT</a>
+  Made with care by <b>RareCeh.Dev</b> · Licensed under <a href="LICENSE">MIT</a>
 </p>
